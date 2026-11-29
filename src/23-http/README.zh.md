@@ -452,7 +452,28 @@ return skb->len;
 
 ### 编译运行
 
-完整的源代码可以在 <https://github.com/eunomia-bpf/bpf-developer-tutorial/tree/main/src/23-http> 中找到。关于如何安装依赖，请参考：<https://eunomia.dev/tutorials/11-bootstrap/> 编译运行上述代码：
+完整的源代码可以在 <https://github.com/eunomia-bpf/bpf-developer-tutorial/tree/main/src/23-http> 中找到。关于如何安装依赖，请参考：<https://eunomia.dev/tutorials/11-bootstrap/>
+
+编译使用由 BTF 生成的 C 头文件。本仓库自带
+`../third_party/vmlinux/$(ARCH)/vmlinux.h`（例如
+`src/third_party/vmlinux/x86/vmlinux.h`），由 Makefile 的 `VMLINUX` 变量指定，
+所以正常 `make` 不依赖运行内核的 BTF。如需从提供 BTF 的内核生成其他头文件：
+
+```console
+$ bpftool btf dump file /sys/kernel/btf/vmlinux format c > vmlinux.h
+$ make VMLINUX="$PWD/vmlinux.h"
+```
+
+运行时的 BTF 是另一项要求。如果 `ecli` 报错
+“All ways tried to find vmlinux BTF”，请检查目标系统中的
+`/sys/kernel/btf/vmlinux` 是否可读。启用 `CONFIG_DEBUG_INFO_BTF=y` 的内核通常
+会提供该文件。如果文件不存在，可换用提供 BTF 的内核，或在运行 `ecli` 时通过
+`BTF_FILE_PATH=/path/to/target-kernel.btf` 指定与**目标内核**兼容的 BTF 文件。
+加载器需要的是 BTF 数据，而不是生成的 C 头文件 `vmlinux.h`。在容器中还需检查
+宿主机的 BTF 文件是否在容器内可见。参见
+[eunomia-bpf 加载器文档](https://github.com/eunomia-bpf/eunomia-bpf/tree/master/bpf-loader-rs#readme)。
+
+然后编译运行：
 
 ```console
 $ git submodule update --init --recursive
