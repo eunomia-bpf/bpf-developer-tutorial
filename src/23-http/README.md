@@ -441,22 +441,27 @@ if (setsockopt(sock, SOL_SOCKET, SO_ATTACH_BPF, &prog_fd, sizeof(prog_fd))) {
 
 The complete source code can be found at <https://github.com/eunomia-bpf/bpf-developer-tutorial/tree/main/src/23-http>. To compile and run the code:
 
-Compiling needs BTF, because `vmlinux.h` comes from it. This repository vendors
-one at `../third_party/vmlinux/$(ARCH)/vmlinux.h` — after `git submodule update
---init`, the file is `src/third_party/vmlinux/x86/vmlinux.h` (or `arm64/`, …);
-the `Makefile`'s `VMLINUX` variable points there. A normal `make` therefore
-does not need BTF on the running kernel. If you point `VMLINUX` at a header
-generated on your own machine instead, that kernel needs
-`CONFIG_DEBUG_INFO_BTF=y`; check it with
+The build uses a C header generated from BTF. This repository provides
+`../third_party/vmlinux/$(ARCH)/vmlinux.h` (for example,
+`src/third_party/vmlinux/x86/vmlinux.h`), selected by the Makefile's
+`VMLINUX` variable. A normal `make` does not require BTF on the running
+kernel. To generate a different header from a kernel that exposes BTF:
 
 ```console
-$ ls /sys/kernel/btf/vmlinux
-/sys/kernel/btf/vmlinux
+$ bpftool btf dump file /sys/kernel/btf/vmlinux format c > vmlinux.h
+$ make VMLINUX="$PWD/vmlinux.h"
 ```
 
-If the file is missing, the `BPF` step fails with a BTF error. Either use a
-kernel built with `CONFIG_DEBUG_INFO_BTF=y`, or generate `vmlinux.h` from one
-(`bpftool btf dump file /sys/kernel/btf/vmlinux format c > vmlinux.h`).
+Runtime BTF is a separate requirement. If `ecli` reports
+"All ways tried to find vmlinux BTF", check whether
+`/sys/kernel/btf/vmlinux` is readable on the target system. A kernel built
+with `CONFIG_DEBUG_INFO_BTF=y` normally exposes this file. If it is absent,
+use a kernel with BTF or supply a compatible BTF file for the **target
+kernel** using `BTF_FILE_PATH=/path/to/target-kernel.btf` when running
+`ecli`. The loader expects BTF data, not the generated C header
+`vmlinux.h`. In a container, also check whether the host's BTF file is
+visible inside it. See the
+[eunomia-bpf loader documentation](https://github.com/eunomia-bpf/eunomia-bpf/tree/master/bpf-loader-rs#readme).
 
 ```console
 $ git submodule update --init --recursive
