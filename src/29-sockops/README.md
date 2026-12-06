@@ -198,14 +198,16 @@ See <https://iperf.fr/> to install iperf3.
 Running the iperf3 Server:
 
 ```shell
-iperf3 -s -p 5001
+iperf3 -4 -s -p 5001
 ```
 
 Running the iperf3 Client:
 
 ```shell
-iperf3 -c 127.0.0.1 -t 10 -l 64k -p 5001
+iperf3 -4 -c 127.0.0.1 -t 10 -l 64k -p 5001
 ```
+
+The example filters IPv4 addresses and includes the socket family in the map key. Force IPv4 on both sides when testing it. An IPv4 client connected to a dual-stack IPv6 server socket can produce different keys, causing `bpf_msg_redirect_hash` to drop the message and iperf3 to report a misleading `Permission denied` error.
 
 Or you can use curl and python:
 

@@ -194,14 +194,16 @@ $ sudo bpftool prog show
 运行 [iperf3](https://iperf.fr/) 服务器
 
 ```shell
-iperf3 -s -p 5001
+iperf3 -4 -s -p 5001
 ```
 
 运行 [iperf3](https://iperf.fr/) 客户端
 
 ```shell
-iperf3 -c 127.0.0.1 -t 10 -l 64k -p 5001
+iperf3 -4 -c 127.0.0.1 -t 10 -l 64k -p 5001
 ```
+
+该示例只过滤 IPv4 地址，并将 socket family 作为 map key 的一部分，因此测试时请让服务端和客户端都使用 IPv4。如果 IPv4 客户端连接到双栈 IPv6 服务端 socket，两边的 key 可能不一致，导致 `bpf_msg_redirect_hash` 丢弃消息，而 iperf3 显示具有误导性的 `Permission denied` 错误。
 
 或者也可以用 Python 和 curl 进行测试：
 
