@@ -5,7 +5,8 @@
  * Create: Wed Jun 29 16:00:19 2022
  */
 #include <stdio.h>
-#include <ctype.h>
+#include <stdlib.h>
+#include <string.h>
 #include <argp.h>
 #include <signal.h>
 #include <unistd.h>
@@ -121,30 +122,40 @@ static void sig_handler(int sig)
 
 static int get_jvmso_path(char *path)
 {
-	char mode[16], line[128], buf[64];
-	size_t seg_start, seg_end, seg_off;
+	char buf[64], *line = NULL, *name;
+	size_t len = 0;
+	int off, err = -1;
 	FILE *f;
-	int i = 0;
 
-	sprintf(buf, "/proc/%d/maps", env.pid);
+	snprintf(buf, sizeof(buf), "/proc/%d/maps", env.pid);
 	f = fopen(buf, "r");
 	if (!f)
 		return -1;
 
-	while (fscanf(f, "%zx-%zx %s %zx %*s %*d%[^\n]\n",
-			&seg_start, &seg_end, mode, &seg_off, line) == 5) {
-		i = 0;
-		while (isblank(line[i]))
-			i++;
-		if (strstr(line + i, "libjvm.so")) {
-			break;
+	/* Each entry is "start-end perms offset dev inode [pathname]". */
+	while (getline(&line, &len, f) != -1) {
+		off = 0;
+		sscanf(line, "%*x-%*x %*s %*x %*s %*d%n", &off);
+		if (!off)
+			continue;
+		name = line + off;
+		name += strspn(name, " \t");
+		name[strcspn(name, "\n")] = '\0';
+		if (!strstr(name, "libjvm.so"))
+			continue;
+		if (strlen(name) < BINARY_PATH_SIZE) {
+			strcpy(path, name);
+			err = 0;
 		}
+		break;
 	}
 
-	strcpy(path, line + i);
+	if (err)
+		fprintf(stderr, "no usable libjvm.so path in %s\n", buf);
+	free(line);
 	fclose(f);
 
-	return 0;
+	return err;
 }
 
 int main(int argc, char **argv)
