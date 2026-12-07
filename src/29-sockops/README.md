@@ -198,20 +198,22 @@ See <https://iperf.fr/> to install iperf3.
 Running the iperf3 Server:
 
 ```shell
-iperf3 -s -p 5001
+iperf3 -4 -s -p 5001
 ```
 
 Running the iperf3 Client:
 
 ```shell
-iperf3 -c 127.0.0.1 -t 10 -l 64k -p 5001
+iperf3 -4 -c 127.0.0.1 -t 10 -l 64k -p 5001
 ```
+
+Force both sides to IPv4 with `-4`. The programs only track and redirect IPv4 loopback connections (`127.0.0.1`), and the sockhash key includes the address family. A server started without `-4` usually listens on a dual-stack IPv6 socket, so the IPv4 client's message is redirected with a key that matches no stored socket, `bpf_msg_redirect_hash` returns `SK_DROP`, and iperf3 fails with `unable to send control message: Permission denied`.
 
 Or you can use curl and python:
 
 ```sh
-python3 -m http.server
-curl http://0.0.0.0:8000/
+python3 -m http.server --bind 127.0.0.1
+curl http://127.0.0.1:8000/
 ```
 
 ### Collecting Traces
