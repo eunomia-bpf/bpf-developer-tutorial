@@ -194,20 +194,22 @@ $ sudo bpftool prog show
 运行 [iperf3](https://iperf.fr/) 服务器
 
 ```shell
-iperf3 -s -p 5001
+iperf3 -4 -s -p 5001
 ```
 
 运行 [iperf3](https://iperf.fr/) 客户端
 
 ```shell
-iperf3 -c 127.0.0.1 -t 10 -l 64k -p 5001
+iperf3 -4 -c 127.0.0.1 -t 10 -l 64k -p 5001
 ```
+
+两端都要用 `-4` 强制使用 IPv4。这里的程序只跟踪并重定向 IPv4 回环连接（`127.0.0.1`），而且 sockhash 的键里包含地址族。服务器如果不加 `-4`，通常会监听在双栈 IPv6 套接字上，这时 IPv4 客户端的消息按一个查不到已存套接字的键重定向，`bpf_msg_redirect_hash` 返回 `SK_DROP`，iperf3 就会报 `unable to send control message: Permission denied`。
 
 或者也可以用 Python 和 curl 进行测试：
 
 ```sh
-python3 -m http.server
-curl http://0.0.0.0:8000/
+python3 -m http.server --bind 127.0.0.1
+curl http://127.0.0.1:8000/
 ```
 
 ### 收集追踪
