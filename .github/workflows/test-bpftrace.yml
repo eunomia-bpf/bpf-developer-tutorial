@@ -53,15 +53,18 @@ jobs:
         # -c command can take longer than 3s on a loaded runner, and when the
         # timeout fires mid-startup the redirect file stays empty, which reads
         # as "failed to attach" rather than "took too long".
-        # -o keeps bpftrace's own output apart from the traced program's: on a
-        # shared stdout the program's lines can land between bpftrace's
-        # "Attached " and "1 probe" writes and break the match below.
-        sudo timeout 10 bpftrace -o /tmp/bpftrace_output.txt -e "uprobe:target/debug/helloworld:${hello_symbol} { printf(\"traced\\n\"); exit(); }" -c "./target/debug/helloworld 1" > /tmp/bpftrace_command.txt 2>&1 || true
+        # -o keeps the probe's printf output apart from the traced program's.
+        # bpftrace 0.20+ writes "Attached N probes" to stderr in several
+        # unbuffered pieces, so stderr gets its own file: on a shared file the
+        # program's lines can land between "Attached " and "1 probe" and break
+        # the match below. bpftrace <= 0.19 printed "Attaching N probes" with
+        # the probe output, so the match reads both files.
+        sudo timeout 10 bpftrace -o /tmp/bpftrace_output.txt -e "uprobe:target/debug/helloworld:${hello_symbol} { printf(\"traced\\n\"); exit(); }" -c "./target/debug/helloworld 1" > /tmp/bpftrace_command.txt 2> /tmp/bpftrace_stderr.txt || true
         # Check if bpftrace successfully attached and traced the function
         # bpftrace <= 0.19 prints "Attaching N probes", 0.20+ prints
         # "Attached N probes"; accept either so the assertion tracks the probe
         # being installed rather than the wording of one release.
-        if grep -q "traced" /tmp/bpftrace_output.txt && grep -Eq "Attach(ing|ed) 1 probe" /tmp/bpftrace_output.txt; then
+        if grep -q "traced" /tmp/bpftrace_output.txt && cat /tmp/bpftrace_output.txt /tmp/bpftrace_stderr.txt | grep -Eq "Attach(ing|ed) 1 probe"; then
           echo "✓ bpftrace successfully attached to hello function"
         else
           echo "Error: bpftrace failed to attach or trace the hello function"
@@ -69,7 +72,9 @@ jobs:
             echo "  (output file is empty: bpftrace likely did not finish starting before the timeout)"
           fi
           cat /tmp/bpftrace_output.txt || true
-          echo "  (bpftrace errors and program output:)"
-          cat /tmp/bpftrace_command.txt
+          echo "  (bpftrace stderr:)"
+          cat /tmp/bpftrace_stderr.txt || true
+          echo "  (program output:)"
+          cat /tmp/bpftrace_command.txt || true
           exit 1
         fi
