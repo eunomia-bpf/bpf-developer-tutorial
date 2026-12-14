@@ -53,7 +53,10 @@ jobs:
         # -c command can take longer than 3s on a loaded runner, and when the
         # timeout fires mid-startup the redirect file stays empty, which reads
         # as "failed to attach" rather than "took too long".
-        sudo timeout 10 bpftrace -e "uprobe:target/debug/helloworld:${hello_symbol} { printf(\"traced\\n\"); exit(); }" -c "./target/debug/helloworld 1" > /tmp/bpftrace_output.txt 2>&1 || true
+        # -o keeps bpftrace's own output apart from the traced program's: on a
+        # shared stdout the program's lines can land between bpftrace's
+        # "Attached " and "1 probe" writes and break the match below.
+        sudo timeout 10 bpftrace -o /tmp/bpftrace_output.txt -e "uprobe:target/debug/helloworld:${hello_symbol} { printf(\"traced\\n\"); exit(); }" -c "./target/debug/helloworld 1" > /tmp/bpftrace_command.txt 2>&1 || true
         # Check if bpftrace successfully attached and traced the function
         # bpftrace <= 0.19 prints "Attaching N probes", 0.20+ prints
         # "Attached N probes"; accept either so the assertion tracks the probe
@@ -65,6 +68,8 @@ jobs:
           if [ ! -s /tmp/bpftrace_output.txt ]; then
             echo "  (output file is empty: bpftrace likely did not finish starting before the timeout)"
           fi
-          cat /tmp/bpftrace_output.txt
+          cat /tmp/bpftrace_output.txt || true
+          echo "  (bpftrace errors and program output:)"
+          cat /tmp/bpftrace_command.txt
           exit 1
         fi
