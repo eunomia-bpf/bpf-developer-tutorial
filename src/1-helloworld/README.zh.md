@@ -1,39 +1,39 @@
 # eBPF 入门开发实践教程一：Hello World，基本框架和开发流程
 
-在本篇博客中，我们将深入探讨eBPF（Extended Berkeley Packet Filter）的基本框架和开发流程。eBPF是一种在Linux内核上运行的强大网络和性能分析工具，它为开发者提供了在内核运行时动态加载、更新和运行用户定义代码的能力。这使得开发者可以实现高效、安全的内核级别的网络监控、性能分析和故障排查等功能。
+在本篇博客中，我们将深入探讨 eBPF（Extended Berkeley Packet Filter）的基本框架和开发流程。eBPF 是一种在 Linux 内核上运行的强大网络和性能分析工具，它为开发者提供了在内核运行时动态加载、更新和运行用户定义代码的能力。这使得开发者可以实现高效、安全的内核级别的网络监控、性能分析和故障排查等功能。
 
-本文是eBPF入门开发实践教程的第二篇，我们将重点关注如何编写一个简单的eBPF程序，并通过实际例子演示整个开发流程。在阅读本教程之前，建议您先学习第一篇教程，以便对eBPF的基本概念有个大致的了解。
+本文是 eBPF 入门开发实践教程的第二篇，我们将重点关注如何编写一个简单的 eBPF 程序，并通过实际例子演示整个开发流程。在阅读本教程之前，建议您先学习第一篇教程，以便对 eBPF 的基本概念有个大致的了解。
 
-在开发eBPF程序时，有多种开发框架可供选择，如 BCC（BPF Compiler Collection）libbpf、cilium/ebpf、eunomia-bpf 等。虽然不同工具的特点各异，但它们的基本开发流程大致相同。在接下来的内容中，我们将深入了解这些流程，并以 Hello World 程序为例，带领读者逐步掌握eBPF开发的基本技巧。
+在开发 eBPF 程序时，有多种开发框架可供选择，如 BCC（BPF Compiler Collection）libbpf、cilium/ebpf、eunomia-bpf 等。虽然不同工具的特点各异，但它们的基本开发流程大致相同。在接下来的内容中，我们将深入了解这些流程，并以 Hello World 程序为例，带领读者逐步掌握 eBPF 开发的基本技巧。
 
-本教程将帮助您了解eBPF程序的基本结构、编译和加载过程、用户空间与内核空间的交互方式以及调试与优化技巧。通过学习本教程，您将掌握eBPF开发的基本知识，并为后续进一步学习和实践奠定坚实的基础。
+本教程将帮助您了解 eBPF 程序的基本结构、编译和加载过程、用户空间与内核空间的交互方式以及调试与优化技巧。通过学习本教程，您将掌握 eBPF 开发的基本知识，并为后续进一步学习和实践奠定坚实的基础。
 
 ## eBPF开发环境准备与基本开发流程
 
-在开始编写eBPF程序之前，我们需要准备一个合适的开发环境，并了解eBPF程序的基本开发流程。本部分将详细介绍这些内容。
+在开始编写 eBPF 程序之前，我们需要准备一个合适的开发环境，并了解 eBPF 程序的基本开发流程。本部分将详细介绍这些内容。
 
 ### 安装必要的软件和工具
 
-要开发eBPF程序，您需要安装以下软件和工具：
+要开发 eBPF 程序，您需要安装以下软件和工具：
 
-- Linux 内核：由于eBPF是内核技术，因此您需要具备较新版本的Linux内核（至少 4.8 及以上版本，建议至少在 5.15 以上），以支持eBPF功能。
+- Linux 内核：由于 eBPF 是内核技术，因此您需要具备较新版本的 Linux 内核（至少 4.8 及以上版本，建议至少在 5.15 以上），以支持 eBPF 功能。
   - 建议使用最新的 Ubuntu 版本（例如 Ubuntu 23.10）以获得最佳的学习体验，较旧的内核 eBPF 功能支持可能相对不全。
-- LLVM 和 Clang：这些工具用于编译eBPF程序。安装最新版本的LLVM和Clang可以确保您获得最佳的eBPF支持。
+- LLVM 和 Clang：这些工具用于编译 eBPF 程序。安装最新版本的 LLVM 和 Clang 可以确保您获得最佳的 eBPF 支持。
 
 eBPF 程序主要由两部分构成：内核态部分和用户态部分。内核态部分包含 eBPF 程序的实际逻辑，用户态部分负责加载、运行和监控内核态程序。
 
-当您选择了合适的开发框架后，如BCC（BPF Compiler Collection）、libbpf、cilium/ebpf或eunomia-bpf等，您可以开始进行用户态和内核态程序的开发。以BCC工具为例，我们将介绍eBPF程序的基本开发流程：
+当您选择了合适的开发框架后，如 BCC（BPF Compiler Collection）、libbpf、cilium/ebpf 或 eunomia-bpf 等，您可以开始进行用户态和内核态程序的开发。以 BCC 工具为例，我们将介绍 eBPF 程序的基本开发流程：
 
-1. 安装BCC工具：根据您的Linux发行版，按照BCC官方文档的指南安装BCC工具和相关依赖。
-2. 编写eBPF程序（C语言）：使用C语言编写一个简单的eBPF程序，例如Hello World程序。该程序可以在内核空间执行并完成特定任务，如统计网络数据包数量。
-3. 编写用户态程序（Python或C等）：使用Python、C等语言编写用户态程序，用于加载、运行eBPF程序以及与之交互。在这个程序中，您需要使用BCC提供的API来加载和操作内核态的eBPF程序。
-4. 编译eBPF程序：使用BCC工具，将C语言编写的eBPF程序编译成内核可以执行的字节码。BCC会在运行时动态从源码编译eBPF程序。
-5. 加载并运行eBPF程序：在用户态程序中，使用BCC提供的API加载编译好的eBPF程序到内核空间，然后运行该程序。
-6. 与eBPF程序交互：用户态程序通过BCC提供的API与eBPF程序交互，实现数据收集、分析和展示等功能。例如，您可以使用BCC API读取eBPF程序中的map数据，以获取网络数据包统计信息。
-7. 卸载eBPF程序：当不再需要eBPF程序时，用户态程序应使用BCC API将其从内核空间卸载。
-8. 调试与优化：使用 bpftool 等工具进行eBPF程序的调试和优化，提高程序性能和稳定性。
+1. 安装 BCC 工具：根据您的 Linux 发行版，按照 BCC 官方文档的指南安装 BCC 工具和相关依赖。
+2. 编写 eBPF 程序（C 语言）：使用 C 语言编写一个简单的 eBPF 程序，例如 Hello World 程序。该程序可以在内核空间执行并完成特定任务，如统计网络数据包数量。
+3. 编写用户态程序（Python 或 C 等）：使用 Python、C 等语言编写用户态程序，用于加载、运行 eBPF 程序以及与之交互。在这个程序中，您需要使用 BCC 提供的 API 来加载和操作内核态的 eBPF 程序。
+4. 编译 eBPF 程序：使用 BCC 工具，将 C 语言编写的 eBPF 程序编译成内核可以执行的字节码。BCC 会在运行时动态从源码编译 eBPF 程序。
+5. 加载并运行 eBPF 程序：在用户态程序中，使用 BCC 提供的 API 加载编译好的 eBPF 程序到内核空间，然后运行该程序。
+6. 与 eBPF 程序交互：用户态程序通过 BCC 提供的 API 与 eBPF 程序交互，实现数据收集、分析和展示等功能。例如，您可以使用 BCC API 读取 eBPF 程序中的 map 数据，以获取网络数据包统计信息。
+7. 卸载 eBPF 程序：当不再需要 eBPF 程序时，用户态程序应使用 BCC API 将其从内核空间卸载。
+8. 调试与优化：使用 bpftool 等工具进行 eBPF 程序的调试和优化，提高程序性能和稳定性。
 
-通过以上流程，您可以使用开发、编译、运行和调试eBPF程序。请注意，其他框架（如libbpf、cilium/ebpf和eunomia-bpf）的开发流程大致相似但略有不同，因此在选择框架时，请参考相应的官方文档和示例。
+通过以上流程，您可以使用开发、编译、运行和调试 eBPF 程序。请注意，其他框架（如 libbpf、cilium/ebpf 和 eunomia-bpf）的开发流程大致相似但略有不同，因此在选择框架时，请参考相应的官方文档和示例。
 
 我们使用 eunomia-bpf 来编译和运行这个示例。你可以从 <https://github.com/eunomia-bpf/eunomia-bpf> 安装它。
 
@@ -168,12 +168,12 @@ $ sudo sh -c 'echo 1 > /sys/kernel/debug/tracing/tracing_on'
 
 ## GitHub 模板：轻松构建 eBPF 项目和开发环境
 
-面对创建一个 eBPF 项目，您是否对如何开始搭建环境以及选择编程语言感到困惑？别担心，我们为您准备了一系列 GitHub 模板，以便您快速启动一个全新的eBPF项目。只需在GitHub上点击 `Use this template` 按钮，即可开始使用。
+面对创建一个 eBPF 项目，您是否对如何开始搭建环境以及选择编程语言感到困惑？别担心，我们为您准备了一系列 GitHub 模板，以便您快速启动一个全新的 eBPF 项目。只需在 GitHub 上点击 `Use this template` 按钮，即可开始使用。
 
-- <https://github.com/eunomia-bpf/libbpf-starter-template>：基于C语言和 libbpf 框架的eBPF项目模板
-- <https://github.com/eunomia-bpf/cilium-ebpf-starter-template>：基于Go语言和cilium/ebpf框架的eBPF项目模板
-- <https://github.com/eunomia-bpf/libbpf-rs-starter-template>：基于Rust语言和libbpf-rs框架的eBPF项目模板
-- <https://github.com/eunomia-bpf/eunomia-template>：基于C语言和eunomia-bpf框架的eBPF项目模板
+- <https://github.com/eunomia-bpf/libbpf-starter-template>：基于 C 语言和 libbpf 框架的 eBPF 项目模板
+- <https://github.com/eunomia-bpf/cilium-ebpf-starter-template>：基于 Go 语言和 cilium/ebpf 框架的 eBPF 项目模板
+- <https://github.com/eunomia-bpf/libbpf-rs-starter-template>：基于 Rust 语言和 libbpf-rs 框架的 eBPF 项目模板
+- <https://github.com/eunomia-bpf/eunomia-template>：基于 C 语言和 eunomia-bpf 框架的 eBPF 项目模板
 
 这些启动模板包含以下功能：
 

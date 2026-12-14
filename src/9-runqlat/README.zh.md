@@ -12,7 +12,7 @@ Linux 操作系统使用进程来执行所有的系统和用户任务。这些�
 
 进程有几种可能的状态：可运行或正在运行、可中断睡眠、不可中断睡眠、停止，以及僵尸进程。等待资源或其他函数信号的进程会处在可中断或不可中断的睡眠状态：进程被置入睡眠状态，直到它需要的资源变得可用。然后，根据睡眠的类型，进程可以转移到可运行状态，或者保持睡眠。
 
-即使进程拥有它需要的所有资源，它也不会立即开始运行。它会转移到可运行状态，与其他处在相同状态的进程一起排队。CPU可以在接下来的几秒钟或毫秒内执行这些进程。调度器为 CPU 排列进程，并决定下一个要执行的进程。
+即使进程拥有它需要的所有资源，它也不会立即开始运行。它会转移到可运行状态，与其他处在相同状态的进程一起排队。CPU 可以在接下来的几秒钟或毫秒内执行这些进程。调度器为 CPU 排列进程，并决定下一个要执行的进程。
 
 根据系统的硬件配置，这个可运行队列（称为 CPU 运行队列）的长度可以短也可以长。短的运行队列长度表示 CPU 没有被充分利用。另一方面，如果运行队列长，那么可能意味着 CPU 不够强大，无法执行所有的进程，或者 CPU 的核心数量不足。在理想的 CPU 利用率下，运行队列的长度将等于系统中的核心数量。
 
@@ -43,7 +43,7 @@ Tracing run queue latency... Hit Ctrl-C to end.
      32768 -> 65535      : 64       |***                                     |
 ```
 
-在这个输出中，我们看到了一个双模分布，一个模在0到15微秒之间，另一个模在16到65毫秒之间。这些模式在分布（它仅仅是 "count" 列的视觉表示）中显示为尖峰。例如，读取一行：在追踪过程中，809个事件落入了16384到32767微秒的范围（16到32毫秒）。
+在这个输出中，我们看到了一个双模分布，一个模在 0 到 15 微秒之间，另一个模在 16 到 65 毫秒之间。这些模式在分布（它仅仅是 "count" 列的视觉表示）中显示为尖峰。例如，读取一行：在追踪过程中，809 个事件落入了 16384 到 32767 微秒的范围（16 到 32 毫秒）。
 
 在后续的教程中，我们将深入探讨如何利用 eBPF 对此类指标进行深度跟踪和分析，以更好地理解和优化系统性能。同时，我们也将学习更多关于 Linux 内核调度器、中断处理和 CPU 饱
 
@@ -210,7 +210,7 @@ const volatile pid_t targ_tgid = 0;
 
 - `MAX_ENTRIES`:  map 条目最大数量
 - `TASK_RUNNING`: 任务状态值
-- `targ_per_process`, `targ_per_thread`, `targ_per_pidns`, `targ_ms`, `targ_tgid`: 用于过滤选项和目标选项的布尔变量。这些选项可以通过用户空间程序设置来自定义eBPF程序的行为.
+- `targ_per_process`, `targ_per_thread`, `targ_per_pidns`, `targ_ms`, `targ_tgid`: 用于过滤选项和目标选项的布尔变量。这些选项可以通过用户空间程序设置来自定义 eBPF 程序的行为.
 
 #### eBPF Maps 映射
 
@@ -243,7 +243,7 @@ struct {
 
 接下来是一些辅助函数：
 
-- `trace_enqueue`: 此功能用于记录进程入队时的时间戳。它将 `tgid` 和 `pid` 值作为参数。如果`pid`值是0或者`targ_tgid`值不是0且不等于`tgid`，函数返回0。否则，它使用 `bpf_ktime_get_ns` 获取当前时间戳，并使用 `pid` 键和时间戳值更新 `start` 映射。
+- `trace_enqueue`: 此功能用于记录进程入队时的时间戳。它将 `tgid` 和 `pid` 值作为参数。如果`pid`值是 0 或者`targ_tgid`值不是 0 且不等于`tgid`，函数返回 0。否则，它使用 `bpf_ktime_get_ns` 获取当前时间戳，并使用 `pid` 键和时间戳值更新 `start` 映射。
 
 ```c
 static int trace_enqueue(u32 tgid, u32 pid)
@@ -261,7 +261,7 @@ static int trace_enqueue(u32 tgid, u32 pid)
 }
 ```
 
-- `pid_namespace` : 此函数用于获取进程的PID命名空间。它接受一个`task_struct`指针作为参数，并返回进程的PID命名空间。该函数通过`task_active_pid_ns()`和`pid->numbers[pid->level].ns`来检索PID命名空间。
+- `pid_namespace` : 此函数用于获取进程的 PID 命名空间。它接受一个`task_struct`指针作为参数，并返回进程的 PID 命名空间。该函数通过`task_active_pid_ns()`和`pid->numbers[pid->level].ns`来检索 PID 命名空间。
 
 ```c
 static unsigned int pid_namespace(struct task_struct *task)
@@ -417,6 +417,6 @@ comm = cpptools
 
 runqlat 是一个 Linux 内核 BPF 程序，通过柱状图来总结调度程序运行队列延迟，显示任务等待运行在 CPU 上的时间长度。编译这个程序可以使用 ecc 工具，运行时可以使用 ecli 命令。
 
-runqlat 是一种用于监控Linux内核中进程调度延迟的工具。它可以帮助您了解进程在内核中等待执行的时间，并根据这些信息优化进程调度，提高系统的性能。可以在 libbpf-tools 中找到最初的源代码：<https://github.com/iovisor/bcc/blob/master/libbpf-tools/runqlat.bpf.c>
+runqlat 是一种用于监控 Linux 内核中进程调度延迟的工具。它可以帮助您了解进程在内核中等待执行的时间，并根据这些信息优化进程调度，提高系统的性能。可以在 libbpf-tools 中找到最初的源代码：<https://github.com/iovisor/bcc/blob/master/libbpf-tools/runqlat.bpf.c>
 
 如果您希望学习更多关于 eBPF 的知识和实践，可以访问我们的教程代码仓库 <https://github.com/eunomia-bpf/bpf-developer-tutorial> 或网站 <https://eunomia.dev/zh/tutorials/> 以获取更多示例和完整的教程。

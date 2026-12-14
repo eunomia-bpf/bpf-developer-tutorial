@@ -27,12 +27,12 @@
 
 ## GitHub 模板：轻松构建 eBPF 项目和开发环境，一键在线编译运行 eBPF 程序
 
-面对创建一个 eBPF 项目，您是否对如何开始搭建环境以及选择编程语言感到困惑？别担心，我们为您准备了一系列 GitHub 模板，以便您快速启动一个全新的eBPF项目。只需在GitHub上点击 `Use this template` 按钮，即可开始使用。
+面对创建一个 eBPF 项目，您是否对如何开始搭建环境以及选择编程语言感到困惑？别担心，我们为您准备了一系列 GitHub 模板，以便您快速启动一个全新的 eBPF 项目。只需在 GitHub 上点击 `Use this template` 按钮，即可开始使用。
 
-- <https://github.com/eunomia-bpf/libbpf-starter-template>：基于 C 语言和 libbpf 框架的eBPF 项目模板
-- <https://github.com/eunomia-bpf/cilium-ebpf-starter-template>：基于 Go 语言和cilium/框架的的 eBPF 项目模板
-- <https://github.com/eunomia-bpf/libbpf-rs-starter-template>：基于 Rust 语言和libbpf-rs 框架的 eBPF 项目模板
-- <https://github.com/eunomia-bpf/eunomia-template>：基于 C 语言和 eunomia-bpf 框架的eBPF 项目模板
+- <https://github.com/eunomia-bpf/libbpf-starter-template>：基于 C 语言和 libbpf 框架的 eBPF 项目模板
+- <https://github.com/eunomia-bpf/cilium-ebpf-starter-template>：基于 Go 语言和 cilium/ebpf 框架的 eBPF 项目模板
+- <https://github.com/eunomia-bpf/libbpf-rs-starter-template>：基于 Rust 语言和 libbpf-rs 框架的 eBPF 项目模板
+- <https://github.com/eunomia-bpf/eunomia-template>：基于 C 语言和 eunomia-bpf 框架的 eBPF 项目模板
 
 这些启动模板包含以下功能：
 
@@ -103,21 +103,21 @@ make
 
 ## 为什么需要基于 libbpf 和 BPF CO-RE 的教程？
 
-> 历史上，当需要开发一个BPF应用时可以选择BCC 框架，在实现各种用于Tracepoints的BPF程序时需要将BPF程序加载到内核中。BCC提供了内置的Clang编译器，可以在运行时编译BPF代码，并将其定制为符合特定主机内核的程序。这是在不断变化的内核内部下开发可维护的BPF应用程序的唯一方法。在BPF的可移植性和CO-RE一文中详细介绍了为什么会这样，以及为什么BCC是之前唯一的可行方式，此外还解释了为什么 libbpf 是目前比较好的选择。去年，Libbpf的功能和复杂性得到了重大提升，消除了与BCC之间的很多差异(特别是对Tracepoints应用来说)，并增加了很多BCC不支持的新的且强大的特性(如全局变量和BPF skeletons)。
+> 历史上，当需要开发一个 BPF 应用时可以选择 BCC 框架，在实现各种用于 Tracepoints 的 BPF 程序时需要将 BPF 程序加载到内核中。BCC 提供了内置的 Clang 编译器，可以在运行时编译 BPF 代码，并将其定制为符合特定主机内核的程序。这是在不断变化的内核内部下开发可维护的 BPF 应用程序的唯一方法。在 BPF 的可移植性和 CO-RE 一文中详细介绍了为什么会这样，以及为什么 BCC 是之前唯一的可行方式，此外还解释了为什么 libbpf 是目前比较好的选择。去年，Libbpf 的功能和复杂性得到了重大提升，消除了与 BCC 之间的很多差异(特别是对 Tracepoints 应用来说)，并增加了很多 BCC 不支持的新的且强大的特性(如全局变量和 BPF skeletons)。
 >
-> 诚然，BCC会竭尽全力简化BPF开发人员的工作，但有时在获取便利性的同时也增加了问题定位和修复的困难度。用户必须记住其命名规范以及自动生成的用于Tracepoints的结构体，且必须依赖这些代码的重写来读取内核数据和获取kprobe参数。当使用BPF map时，需要编写一个半面向对象的C代码，这与内核中发生的情况并不完全匹配。除此之外，BCC使得用户在用户空间编写了大量样板代码，且需要手动配置最琐碎的部分。
+> 诚然，BCC 会竭尽全力简化 BPF 开发人员的工作，但有时在获取便利性的同时也增加了问题定位和修复的困难度。用户必须记住其命名规范以及自动生成的用于 Tracepoints 的结构体，且必须依赖这些代码的重写来读取内核数据和获取 kprobe 参数。当使用 BPF map 时，需要编写一个半面向对象的 C 代码，这与内核中发生的情况并不完全匹配。除此之外，BCC 使得用户在用户空间编写了大量样板代码，且需要手动配置最琐碎的部分。
 >
-> 如上所述，BCC依赖运行时编译，且本身嵌入了庞大的LLVM/Clang库，由于这些原因，BCC与理想的使用有一定差距：
+> 如上所述，BCC 依赖运行时编译，且本身嵌入了庞大的 LLVM/Clang 库，由于这些原因，BCC 与理想的使用有一定差距：
 >
-> - 编译时的高资源利用率(内存和CPU)，在繁忙的服务器上时有可能干扰主流程。
-> - 依赖内核头文件包，不得不在每台目标主机上进行安装。即使这样，如果需要某些没有通过公共头文件暴露的内核内容时，需要将类型定义拷贝黏贴到BPF代码中，通过这种方式达成目的。
+> - 编译时的高资源利用率(内存和 CPU)，在繁忙的服务器上时有可能干扰主流程。
+> - 依赖内核头文件包，不得不在每台目标主机上进行安装。即使这样，如果需要某些没有通过公共头文件暴露的内核内容时，需要将类型定义拷贝黏贴到 BPF 代码中，通过这种方式达成目的。
 > - 即使是很小的编译时错误也只能在运行时被检测到，之后不得不重新编译并重启用户层的应用；这大大影响了开发的迭代时间(并增加了挫败感...)
 >
-> Libbpf + BPF CO-RE (Compile Once – Run Everywhere) 选择了一个不同的方式，其思想在于将BPF程序视为一个普通的用户空间的程序：仅需要将其编译成一些小的二进制，然后不用经过修改就可以部署到目的主机上。libbpf扮演了BPF程序的加载器，负责配置工作(重定位，加载和校验BPF程序，创建BPF maps，附加到BPF钩子上等)，开发者仅需要关注BPF程序的正确性和性能即可。这种方式使得开销降到了最低，消除了大量依赖，提升了整体开发者的开发体验。
+> Libbpf + BPF CO-RE (Compile Once – Run Everywhere) 选择了一个不同的方式，其思想在于将 BPF 程序视为一个普通的用户空间的程序：仅需要将其编译成一些小的二进制，然后不用经过修改就可以部署到目的主机上。libbpf 扮演了 BPF 程序的加载器，负责配置工作(重定位，加载和校验 BPF 程序，创建 BPF maps，附加到 BPF 钩子上等)，开发者仅需要关注 BPF 程序的正确性和性能即可。这种方式使得开销降到了最低，消除了大量依赖，提升了整体开发者的开发体验。
 >
-> 在API和代码约定方面，libbpf坚持"最少意外"的哲学，即大部分内容都需要明确地阐述：不会隐含任何头文件，也不会重写代码。仅使用简单的C代码和适当的辅助宏即可消除大部分单调的环节。 此外，用户编写的是需要执行的内容，BPF应用程序的结构是一对一的，最终由内核验证并执行。
+> 在 API 和代码约定方面，libbpf 坚持"最少意外"的哲学，即大部分内容都需要明确地阐述：不会隐含任何头文件，也不会重写代码。仅使用简单的 C 代码和适当的辅助宏即可消除大部分单调的环节。 此外，用户编写的是需要执行的内容，BPF 应用程序的结构是一对一的，最终由内核验证并执行。
 >
-> 参考：[BCC 到libbpf 的转换指南【译】 - 深入浅出eBPF: https://www.ebpf.top/post/bcc-to-libbpf-guid/](https://www.ebpf.top/post/bcc-to-libbpf-guid/)
+> 参考：[BCC 到 libbpf 的转换指南【译】 - 深入浅出 eBPF: https://www.ebpf.top/post/bcc-to-libbpf-guid/](https://www.ebpf.top/post/bcc-to-libbpf-guid/)
 
 ## eunomia-bpf
 

@@ -1,4 +1,4 @@
-# eBPF入门开发实践教程十三：统计 TCP 连接延时，并使用 libbpf 在用户态处理数据
+# eBPF 入门开发实践教程十三：统计 TCP 连接延时，并使用 libbpf 在用户态处理数据
 
 eBPF (Extended Berkeley Packet Filter) 是一项强大的网络和性能分析工具，被应用在 Linux 内核上。eBPF 允许开发者动态加载、更新和运行用户定义的代码，而无需重启内核或更改内核源代码。
 
@@ -25,13 +25,13 @@ TCP 连接的建立过程，常被称为“三次握手”（Three-way Handshake
 5. 客户端处理 SYN/ACK：客户端内核接收并处理 SYN/ACK 包，然后发送 ACK。这主要涉及软中断处理开销。
 6. ACK 包传送到服务器：这是第三次网络传输。
 7. 服务器接收 ACK：服务器内核接收并处理 ACK，然后将对应的连接从半连接队列移动到全连接队列。这涉及到一次软中断的 CPU 开销。
-8. 唤醒服务器端用户进程：被 `accept()` 系统调用阻塞的用户进程被唤醒，然后从全连接队列中取出来已经建立好的连接。这涉及一次上下文切换的CPU开销。
+8. 唤醒服务器端用户进程：被 `accept()` 系统调用阻塞的用户进程被唤醒，然后从全连接队列中取出来已经建立好的连接。这涉及一次上下文切换的 CPU 开销。
 
 完整的流程图如下所示：
 
 ![tcpconnlat1](tcpconnlat1.png)
 
-在客户端视角，在正常情况下一次TCP连接总的耗时也就就大约是一次网络RTT的耗时。但在某些情况下，可能会导致连接时的网络传输耗时上涨、CPU处理开销增加、甚至是连接失败。这种时候在发现延时过长之后，就可以结合其他信息进行分析。
+在客户端视角，在正常情况下一次 TCP 连接总的耗时也就就大约是一次网络 RTT 的耗时。但在某些情况下，可能会导致连接时的网络传输耗时上涨、CPU 处理开销增加、甚至是连接失败。这种时候在发现延时过长之后，就可以结合其他信息进行分析。
 
 ## tcpconnlat 的 eBPF 实现
 
@@ -72,7 +72,7 @@ int BPF_KPROBE(tcp_rcv_state_process, struct sock *sk)
 
 ### tcp_v4_connect 函数解析
 
-`tcp_v4_connect`函数是Linux内核处理TCP的IPv4连接请求的主要方式。当用户态程序通过`socket`系统调用创建了一个套接字后，接着通过`connect`系统调用尝试连接到远程服务器，此时就会触发`tcp_v4_connect`函数。
+`tcp_v4_connect`函数是 Linux 内核处理 TCP 的 IPv4 连接请求的主要方式。当用户态程序通过`socket`系统调用创建了一个套接字后，接着通过`connect`系统调用尝试连接到远程服务器，此时就会触发`tcp_v4_connect`函数。
 
 ```c
 /* This will initiate an outgoing connection. */
@@ -229,9 +229,9 @@ EXPORT_SYMBOL(tcp_v4_connect);
 int tcp_v4_connect(struct sock *sk, struct sockaddr *uaddr, int addr_len)
 ```
 
-函数一开始就进行了参数检查，确认地址长度正确，而且地址的协议族必须是IPv4。不满足这些条件会导致函数返回错误。
+函数一开始就进行了参数检查，确认地址长度正确，而且地址的协议族必须是 IPv4。不满足这些条件会导致函数返回错误。
 
-接下来，函数获取目标地址，如果设置了源路由选项（这是一个高级的IP特性，通常不会被使用），那么它还会获取源路由的下一跳地址。
+接下来，函数获取目标地址，如果设置了源路由选项（这是一个高级的 IP 特性，通常不会被使用），那么它还会获取源路由的下一跳地址。
 
 ```c
 nexthop = daddr = usin->sin_addr.s_addr;
@@ -246,7 +246,7 @@ if (inet_opt && inet_opt->opt.srr) {
 
 然后，使用这些信息来寻找一个路由到目标地址的路由项。如果不能找到路由项或者路由项指向一个多播或广播地址，函数返回错误。
 
-接下来，它更新了源地址，处理了一些TCP时间戳选项的状态，并设置了目标端口和地址。之后，它更新了一些其他的套接字和TCP选项，并设置了连接状态为`SYN-SENT`。
+接下来，它更新了源地址，处理了一些 TCP 时间戳选项的状态，并设置了目标端口和地址。之后，它更新了一些其他的套接字和 TCP 选项，并设置了连接状态为`SYN-SENT`。
 
 然后，这个函数使用`inet_hash_connect`函数尝试将套接字添加到已连接的套接字的散列表中。如果这步失败，它会恢复套接字的状态并返回错误。
 
@@ -254,11 +254,11 @@ if (inet_opt && inet_opt->opt.srr) {
 
 接下来，它提交目标信息到套接字，并为之后的分段偏移选择一个安全的随机值。
 
-然后，函数尝试使用TCP Fast Open（TFO）进行连接，如果不能使用TFO或者TFO尝试失败，它会使用普通的TCP三次握手进行连接。
+然后，函数尝试使用 TCP Fast Open（TFO）进行连接，如果不能使用 TFO 或者 TFO 尝试失败，它会使用普通的 TCP 三次握手进行连接。
 
 最后，如果上面的步骤都成功了，函数返回成功，否则，它会清理所有资源并返回错误。
 
-总的来说，`tcp_v4_connect`函数是一个处理TCP连接请求的复杂函数，它处理了很多情况，包括参数检查、路由查找、源地址选择、源路由、TCP选项处理、TCP Fast Open，等等。它的主要目标是尽可能安全和有效地建立TCP连接。
+总的来说，`tcp_v4_connect`函数是一个处理 TCP 连接请求的复杂函数，它处理了很多情况，包括参数检查、路由查找、源地址选择、源路由、TCP 选项处理、TCP Fast Open，等等。它的主要目标是尽可能安全和有效地建立 TCP 连接。
 
 ### 内核态代码
 
@@ -396,9 +396,9 @@ int BPF_PROG(fentry_tcp_rcv_state_process, struct sock *sk)
 char LICENSE[] SEC("license") = "GPL";
 ```
 
-这个eBPF（Extended Berkeley Packet Filter）程序主要用来监控并收集TCP连接的建立时间，即从发起TCP连接请求(`connect`系统调用)到连接建立完成(SYN-ACK握手过程完成)的时间间隔。这对于监测网络延迟、服务性能分析等方面非常有用。
+这个 eBPF（Extended Berkeley Packet Filter）程序主要用来监控并收集 TCP 连接的建立时间，即从发起 TCP 连接请求(`connect`系统调用)到连接建立完成(SYN-ACK 握手过程完成)的时间间隔。这对于监测网络延迟、服务性能分析等方面非常有用。
 
-首先，定义了两个eBPF maps：`start`和`events`。`start`是一个哈希表，用于存储发起连接请求的进程信息和时间戳，而`events`是一个`PERF_EVENT_ARRAY`类型的map，用于将事件数据传输到用户态。
+首先，定义了两个 eBPF maps：`start`和`events`。`start`是一个哈希表，用于存储发起连接请求的进程信息和时间戳，而`events`是一个`PERF_EVENT_ARRAY`类型的 map，用于将事件数据传输到用户态。
 
 ```c
 struct {
@@ -415,7 +415,7 @@ struct {
 } events SEC(".maps");
 ```
 
-在`tcp_v4_connect`和`tcp_v6_connect`的kprobe处理函数`trace_connect`中，会记录下发起连接请求的进程信息（进程名、进程ID和当前时间戳），并以socket结构作为key，存储到`start`这个map中。
+在`tcp_v4_connect`和`tcp_v6_connect`的 kprobe 处理函数`trace_connect`中，会记录下发起连接请求的进程信息（进程名、进程 ID 和当前时间戳），并以 socket 结构作为 key，存储到`start`这个 map 中。
 
 ```c
 static int trace_connect(struct sock *sk)
@@ -434,7 +434,7 @@ static int trace_connect(struct sock *sk)
 }
 ```
 
-当TCP状态机处理到SYN-ACK包，即连接建立的时候，会触发`tcp_rcv_state_process`的kprobe处理函数`handle_tcp_rcv_state_process`。在这个函数中，首先检查socket的状态是否为`SYN-SENT`，如果是，会从`start`这个map中查找socket对应的进程信息。然后计算出从发起连接到现在的时间间隔，将该时间间隔，进程信息，以及TCP连接的详细信息（源端口，目标端口，源IP，目标IP等）作为event，通过`bpf_perf_event_output`函数发送到用户态。
+当 TCP 状态机处理到 SYN-ACK 包，即连接建立的时候，会触发`tcp_rcv_state_process`的 kprobe 处理函数`handle_tcp_rcv_state_process`。在这个函数中，首先检查 socket 的状态是否为`SYN-SENT`，如果是，会从`start`这个 map 中查找 socket 对应的进程信息。然后计算出从发起连接到现在的时间间隔，将该时间间隔，进程信息，以及 TCP 连接的详细信息（源端口，目标端口，源 IP，目标 IP 等）作为 event，通过`bpf_perf_event_output`函数发送到用户态。
 
 ```c
 static int handle_tcp_rcv_state_process(void *ctx, struct sock *sk)
@@ -486,17 +486,17 @@ cleanup:
 }
 ```
 
-理解这个程序的关键在于理解Linux内核的网络栈处理流程，以及eBPF程序的运行模式。Linux内核网络栈对TCP连接建立的处理过程是，首先调用`tcp_v4_connect`或`tcp_v6_connect`函数（根据IP版本不同）发起TCP连接，然后在收到SYN-ACK包时，通过`tcp_rcv_state_process`函数来处理。eBPF程序通过在这两个关键函数上设置kprobe，可以在关键时刻得到通知并执行相应的处理代码。
+理解这个程序的关键在于理解 Linux 内核的网络栈处理流程，以及 eBPF 程序的运行模式。Linux 内核网络栈对 TCP 连接建立的处理过程是，首先调用`tcp_v4_connect`或`tcp_v6_connect`函数（根据 IP 版本不同）发起 TCP 连接，然后在收到 SYN-ACK 包时，通过`tcp_rcv_state_process`函数来处理。eBPF 程序通过在这两个关键函数上设置 kprobe，可以在关键时刻得到通知并执行相应的处理代码。
 
 一些关键概念说明：
 
-- kprobe：Kernel Probe，是Linux内核中用于动态追踪内核行为的机制。可以在内核函数的入口和退出处设置断点，当断点被触发时，会执行与kprobe关联的eBPF程序。
-- map：是eBPF程序中的一种数据结构，用于在内核态和用户态之间共享数据。
-- socket：在Linux网络编程中，socket是一个抽象概念，表示一个网络连接的端点。内核中的`struct sock`结构就是对socket的实现。
+- kprobe：Kernel Probe，是 Linux 内核中用于动态追踪内核行为的机制。可以在内核函数的入口和退出处设置断点，当断点被触发时，会执行与 kprobe 关联的 eBPF 程序。
+- map：是 eBPF 程序中的一种数据结构，用于在内核态和用户态之间共享数据。
+- socket：在 Linux 网络编程中，socket 是一个抽象概念，表示一个网络连接的端点。内核中的`struct sock`结构就是对 socket 的实现。
 
 ### 用户态数据处理
 
-用户态数据处理是使用`perf_buffer__poll`来接收并处理从内核发送到用户态的eBPF事件。`perf_buffer__poll`是libbpf库提供的一个便捷函数，用于轮询perf event buffer并处理接收到的数据。
+用户态数据处理是使用`perf_buffer__poll`来接收并处理从内核发送到用户态的 eBPF 事件。`perf_buffer__poll`是 libbpf 库提供的一个便捷函数，用于轮询 perf event buffer 并处理接收到的数据。
 
 首先，让我们详细看一下主轮询循环：
 
@@ -513,9 +513,9 @@ cleanup:
     }
 ```
 
-这段代码使用一个while循环来反复轮询perf event buffer。如果轮询出错（例如由于信号中断），会打印出错误消息。这个轮询过程会一直持续，直到收到一个退出标志`exiting`。
+这段代码使用一个 while 循环来反复轮询 perf event buffer。如果轮询出错（例如由于信号中断），会打印出错误消息。这个轮询过程会一直持续，直到收到一个退出标志`exiting`。
 
-接下来，让我们来看看`handle_event`函数，这个函数将处理从内核发送到用户态的每一个eBPF事件：
+接下来，让我们来看看`handle_event`函数，这个函数将处理从内核发送到用户态的每一个 eBPF 事件：
 
 ```c
 void handle_event(void* ctx, int cpu, void* data, __u32 data_sz) {
@@ -559,11 +559,11 @@ void handle_event(void* ctx, int cpu, void* data, __u32 data_sz) {
 }
 ```
 
-`handle_event`函数的参数包括了CPU编号、指向数据的指针以及数据的大小。数据是一个`event`结构体，包含了之前在内核态计算得到的TCP连接的信息。
+`handle_event`函数的参数包括了 CPU 编号、指向数据的指针以及数据的大小。数据是一个`event`结构体，包含了之前在内核态计算得到的 TCP 连接的信息。
 
-首先，它将接收到的事件的时间戳和起始时间戳（如果存在）进行对比，计算出事件的相对时间，并打印出来。接着，根据IP地址的类型（IPv4或IPv6），将源地址和目标地址从网络字节序转换为主机字节序。
+首先，它将接收到的事件的时间戳和起始时间戳（如果存在）进行对比，计算出事件的相对时间，并打印出来。接着，根据 IP 地址的类型（IPv4 或 IPv6），将源地址和目标地址从网络字节序转换为主机字节序。
 
-最后，根据用户是否选择了显示本地端口，将进程ID、进程名称、IP版本、源IP地址、本地端口（如果有）、目标IP地址、目标端口以及连接建立时间打印出来。这个连接建立时间是我们在内核态eBPF程序中计算并发送到用户态的。
+最后，根据用户是否选择了显示本地端口，将进程 ID、进程名称、IP 版本、源 IP 地址、本地端口（如果有）、目标 IP 地址、目标端口以及连接建立时间打印出来。这个连接建立时间是我们在内核态 eBPF 程序中计算并发送到用户态的。
 
 ## 编译运行
 

@@ -82,7 +82,7 @@ union combined_alloc_info {
 
 `alloc_info` 结构体包含了一个内存分配的基本信息，包括分配的内存大小 `size`、分配发生时的时间戳 `timestamp_ns`，以及触发分配的调用堆栈 ID `stack_id`。
 
-`combined_alloc_info` 是一个联合体（union），它包含一个嵌入的结构体和一个 `__u64` 类型的位图表示 `bits`。嵌入的结构体有两个成员：`total_size` 和 `number_of_allocs`，分别代表所有未释放分配的总大小和总次数。其中 40 和 24 分别表示 total_size 和 number_of_allocs这两个成员变量所占用的位数，用来限制其大小。通过这样的位数限制，可以节省combined_alloc_info结构的存储空间。同时，由于total_size和number_of_allocs在存储时是共用一个unsigned long long类型的变量bits，因此可以通过在成员变量bits上进行位运算来访问和修改total_size和number_of_allocs，从而避免了在程序中定义额外的变量和函数的复杂性。
+`combined_alloc_info` 是一个联合体（union），它包含一个嵌入的结构体和一个 `__u64` 类型的位图表示 `bits`。嵌入的结构体有两个成员：`total_size` 和 `number_of_allocs`，分别代表所有未释放分配的总大小和总次数。其中 40 和 24 分别表示 total_size 和 number_of_allocs 这两个成员变量所占用的位数，用来限制其大小。通过这样的位数限制，可以节省 combined_alloc_info 结构的存储空间。同时，由于 total_size 和 number_of_allocs 在存储时是共用一个 unsigned long long 类型的变量 bits，因此可以通过在成员变量 bits 上进行位运算来访问和修改 total_size 和 number_of_allocs，从而避免了在程序中定义额外的变量和函数的复杂性。
 
 接下来，`memleak` 定义了一系列用于保存内存分配信息和分析结果的 eBPF 映射（maps）。这些映射都以 `SEC(".maps")` 的形式定义，表示它们属于 eBPF 程序的映射部分。
 
@@ -207,7 +207,7 @@ int BPF_KPROBE(malloc_enter, size_t size)
 
 首先，`gen_alloc_enter` 函数接收一个 `size` 参数，这个参数表示请求分配的内存的大小。如果这个值不在 `min_size` 和 `max_size` 之间，函数将直接返回，不再进行后续的操作。这样可以使工具专注于追踪特定范围的内存分配请求，过滤掉不感兴趣的分配请求。
 
-接下来，函数检查采样率 `sample_rate`。如果 `sample_rate` 大于1，意味着我们不需要追踪所有的内存分配请求，而是周期性地追踪。这里使用 `bpf_ktime_get_ns` 获取当前的时间戳，然后通过取模运算来决定是否需要追踪当前的内存分配请求。这是一种常见的采样技术，用于降低性能开销，同时还能够提供一个代表性的样本用于分析。
+接下来，函数检查采样率 `sample_rate`。如果 `sample_rate` 大于 1，意味着我们不需要追踪所有的内存分配请求，而是周期性地追踪。这里使用 `bpf_ktime_get_ns` 获取当前的时间戳，然后通过取模运算来决定是否需要追踪当前的内存分配请求。这是一种常见的采样技术，用于降低性能开销，同时还能够提供一个代表性的样本用于分析。
 
 之后，函数使用 `bpf_get_current_pid_tgid` 函数获取当前进程的 PID。注意这里的 PID 实际上是进程和线程的组合 ID，我们通过右移 32 位来获取真正的进程 ID。
 
@@ -356,7 +356,7 @@ int BPF_KPROBE(free_enter, void *address)
 ```
 
 接下来看 `gen_free_enter` 函数。它接收一个地址作为参数，这个地址是内存分配的结果，也就是将要释放的内存的起始地址。函数首先在 `allocs` 这个 map 中使用这个地址作为键来查找对应的 `alloc_info` 结构体。如果找不到，那么就直接返回，因为这意味着这个地址并没有被分配过。如果找到了，那么就删除这个元素，并且调用 `update_statistics_del` 函数来更新统计数据。最后，如果启用了全局追踪，那么还会输出一条信息，包括这个地址以及它的大小。
-在我们追踪和统计内存分配的同时，我们也需要对内核态的内存分配和释放进行追踪。在Linux内核中，kmem_cache_alloc函数和kfree函数分别用于内核态的内存分配和释放。
+在我们追踪和统计内存分配的同时，我们也需要对内核态的内存分配和释放进行追踪。在 Linux 内核中，kmem_cache_alloc 函数和 kfree 函数分别用于内核态的内存分配和释放。
 
 ```c
 SEC("tracepoint/kmem/kfree")
@@ -376,7 +376,7 @@ int memleak__kfree(void *ctx)
 }
 ```
 
-上述代码片段定义了一个函数memleak__kfree，这是一个bpf程序，会在内核调用kfree函数时执行。首先，该函数检查是否存在kfree函数。如果存在，则会读取传递给kfree函数的参数（即要释放的内存块的地址），并保存到变量ptr中；否则，会读取传递给kmem_free函数的参数（即要释放的内存块的地址），并保存到变量ptr中。接着，该函数会调用之前定义的gen_free_enter函数来处理该内存块的释放。
+上述代码片段定义了一个函数 memleak__kfree，这是一个 bpf 程序，会在内核调用 kfree 函数时执行。首先，该函数检查是否存在 kfree 函数。如果存在，则会读取传递给 kfree 函数的参数（即要释放的内存块的地址），并保存到变量 ptr 中；否则，会读取传递给 kmem_free 函数的参数（即要释放的内存块的地址），并保存到变量 ptr 中。接着，该函数会调用之前定义的 gen_free_enter 函数来处理该内存块的释放。
 
 ```c
 SEC("tracepoint/kmem/kmem_cache_alloc")
@@ -391,15 +391,15 @@ int memleak__kmem_cache_alloc(struct trace_event_raw_kmem_alloc *ctx)
 }
 ```
 
-这段代码定义了一个函数 memleak__kmem_cache_alloc，这也是一个bpf程序，会在内核调用 kmem_cache_alloc 函数时执行。如果标记 wa_missing_free 被设置，则调用 gen_free_enter 函数处理可能遗漏的释放操作。然后，该函数会调用 gen_alloc_enter 函数来处理内存分配，最后调用gen_alloc_exit2函数记录分配的结果。
+这段代码定义了一个函数 memleak__kmem_cache_alloc，这也是一个 bpf 程序，会在内核调用 kmem_cache_alloc 函数时执行。如果标记 wa_missing_free 被设置，则调用 gen_free_enter 函数处理可能遗漏的释放操作。然后，该函数会调用 gen_alloc_enter 函数来处理内存分配，最后调用 gen_alloc_exit2 函数记录分配的结果。
 
-这两个 bpf 程序都使用了 SEC 宏定义了对应的 tracepoint，以便在相应的内核函数被调用时得到执行。在Linux内核中，tracepoint 是一种可以在内核中插入的静态钩子，可以用来收集运行时的内核信息，它在调试和性能分析中非常有用。
+这两个 bpf 程序都使用了 SEC 宏定义了对应的 tracepoint，以便在相应的内核函数被调用时得到执行。在 Linux 内核中，tracepoint 是一种可以在内核中插入的静态钩子，可以用来收集运行时的内核信息，它在调试和性能分析中非常有用。
 
 在理解这些代码的过程中，要注意 BPF_CORE_READ 宏的使用。这个宏用于在 bpf 程序中读取内核数据。在 bpf 程序中，我们不能直接访问内核内存，而需要使用这样的宏来安全地读取数据。
 
 ### 用户态程序
 
-在理解 BPF 内核部分之后，我们转到用户空间程序。用户空间程序与BPF内核程序紧密配合，它负责将BPF程序加载到内核，设置和管理BPF map，以及处理从BPF程序收集到的数据。用户态程序较长，我们这里可以简要参考一下它的挂载点。
+在理解 BPF 内核部分之后，我们转到用户空间程序。用户空间程序与 BPF 内核程序紧密配合，它负责将 BPF 程序加载到内核，设置和管理 BPF map，以及处理从 BPF 程序收集到的数据。用户态程序较长，我们这里可以简要参考一下它的挂载点。
 
 ```c
 int attach_uprobes(struct memleak_bpf *skel)
@@ -443,17 +443,17 @@ int attach_uprobes(struct memleak_bpf *skel)
 }
 ```
 
-在这段代码中，我们看到一个名为`attach_uprobes`的函数，该函数负责将uprobes（用户空间探测点）挂载到内存分配和释放函数上。在Linux中，uprobes是一种内核机制，可以在用户空间程序中的任意位置设置断点，这使得我们可以非常精确地观察和控制用户空间程序的行为。
+在这段代码中，我们看到一个名为`attach_uprobes`的函数，该函数负责将 uprobes（用户空间探测点）挂载到内存分配和释放函数上。在 Linux 中，uprobes 是一种内核机制，可以在用户空间程序中的任意位置设置断点，这使得我们可以非常精确地观察和控制用户空间程序的行为。
 
-这里，每个内存相关的函数都通过两个uprobes进行跟踪：一个在函数入口（enter），一个在函数退出（exit）。因此，每当这些函数被调用或返回时，都会触发一个uprobes事件，进而触发相应的BPF程序。
+这里，每个内存相关的函数都通过两个 uprobes 进行跟踪：一个在函数入口（enter），一个在函数退出（exit）。因此，每当这些函数被调用或返回时，都会触发一个 uprobes 事件，进而触发相应的 BPF 程序。
 
-在具体的实现中，我们使用了`ATTACH_UPROBE`和`ATTACH_URETPROBE`两个宏来附加uprobes和uretprobes（函数返回探测点）。每个宏都需要三个参数：BPF程序的骨架（skel），要监视的函数名，以及要触发的BPF程序的名称。
+在具体的实现中，我们使用了`ATTACH_UPROBE`和`ATTACH_URETPROBE`两个宏来附加 uprobes 和 uretprobes（函数返回探测点）。每个宏都需要三个参数：BPF 程序的骨架（skel），要监视的函数名，以及要触发的 BPF 程序的名称。
 
-这些挂载点包括常见的内存分配函数，如malloc、calloc、realloc、mmap、posix_memalign、memalign、free等，以及对应的退出点。另外，我们也观察一些可能的分配函数，如valloc、pvalloc、aligned_alloc等，尽管它们可能不总是存在。
+这些挂载点包括常见的内存分配函数，如 malloc、calloc、realloc、mmap、posix_memalign、memalign、free 等，以及对应的退出点。另外，我们也观察一些可能的分配函数，如 valloc、pvalloc、aligned_alloc 等，尽管它们可能不总是存在。
 
 这些挂载点的目标是捕获所有可能的内存分配和释放事件，从而使我们的内存泄露检测工具能够获取到尽可能全面的数据。这种方法可以让我们不仅能跟踪到内存分配和释放，还能得到它们发生的上下文信息，例如调用栈和调用次数，从而帮助我们定位和修复内存泄露问题。
 
-注意，一些内存分配函数可能并不存在或已弃用，比如valloc、pvalloc等，因此它们的附加可能会失败。在这种情况下，我们允许附加失败，并不会阻止程序的执行。这是因为我们更关注的是主流和常用的内存分配函数，而这些已经被弃用的函数往往在实际应用中较少使用。
+注意，一些内存分配函数可能并不存在或已弃用，比如 valloc、pvalloc 等，因此它们的附加可能会失败。在这种情况下，我们允许附加失败，并不会阻止程序的执行。这是因为我们更关注的是主流和常用的内存分配函数，而这些已经被弃用的函数往往在实际应用中较少使用。
 
 完整的源代码：<https://github.com/eunomia-bpf/bpf-developer-tutorial/tree/main/src/16-memleak> 关于如何安装依赖，请参考：<https://eunomia.dev/tutorials/11-bootstrap/>
 

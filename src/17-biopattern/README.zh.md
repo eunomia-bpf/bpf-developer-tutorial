@@ -18,7 +18,7 @@ eBPF（扩展的伯克利数据包过滤器）是 Linux 内核中的一种新技
 
 ## Biopattern
 
-Biopattern 可以统计随机/顺序磁盘I/O次数的比例。
+Biopattern 可以统计随机/顺序磁盘 I/O 次数的比例。
 
 首先，确保你已经正确安装了 libbpf 和相关的工具集，可以在这里找到对应的源代码：[bpf-developer-tutorial](https://github.com/eunomia-bpf/bpf-developer-tutorial) 关于如何安装依赖，请参考：<https://eunomia.dev/tutorials/11-bootstrap/>
 
@@ -35,7 +35,7 @@ make
 sudo ./biopattern [interval] [count]
 ```
 
-例如，要每秒打印一次输出，并持续10秒，你可以运行：
+例如，要每秒打印一次输出，并持续 10 秒，你可以运行：
 
 ```console
 $ sudo ./biopattern 1 10

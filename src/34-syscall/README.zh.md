@@ -44,8 +44,8 @@ int tracepoint__syscalls__sys_enter_openat(struct trace_event_raw_sys_enter *ctx
 
 分析内核态代码：
 
-- `bpf_get_current_pid_tgid()` 获取当前进程ID。
-- 如果指定了 `target_pid` 并且不匹配当前进程ID，函数直接返回。
+- `bpf_get_current_pid_tgid()` 获取当前进程 ID。
+- 如果指定了 `target_pid` 并且不匹配当前进程 ID，函数直接返回。
 - 我们创建一个 `args_t` 结构来存储文件名和标志。
 - 使用 `bpf_probe_write_user` 修改用户空间内存中的文件名为 "hijacked"。
 
@@ -98,7 +98,7 @@ Closing test.txt...
 test.txt closed
 ```
 
-可以使用以下命令指定应修改其 `openat` 系统调用参数的目标进程ID：
+可以使用以下命令指定应修改其 `openat` 系统调用参数的目标进程 ID：
 
 ```bash
 sudo ./ecli run package.json --rewrite --target_pid=$(pidof victim)
@@ -182,8 +182,8 @@ int handle_execve_enter(struct trace_event_raw_sys_enter *ctx)
 
 分析内核态代码：
 
-- 执行 `bpf_get_current_pid_tgid` 获取当前进程ID和线程组ID。
-- 如果设置了 `target_ppid`，代码会检查当前进程的父进程ID是否匹配。
+- 执行 `bpf_get_current_pid_tgid` 获取当前进程 ID 和线程组 ID。
+- 如果设置了 `target_ppid`，代码会检查当前进程的父进程 ID 是否匹配。
 - 读取第一个 `execve` 参数到 `prog_name`，这通常是将要执行的程序的路径。
 - 通过 `bpf_probe_write_user` 重写这个参数，使得系统实际执行的是一个不同的程序。
 
@@ -196,6 +196,6 @@ sudo ./ecli run package.json
 
 ## 总结
 
-eBPF 提供了强大的能力来实现对正在运行的系统进行实时监控和干预。在合适的监管和安全策略配合下，这可以带来诸多好处，如安全增强、性能优化和运维便利。然而，这项技术的使用必须非常小心，因为错误的操作或滥用可能会对系统的正常运作造成破坏或者引发严重的安全事件。实践中，应确保只有授权用户和程序能够部署和管理 eBPF 程序，并且应当在隔离的测试环境中验证这些eBPF程序的行为，在充分理解其影响后才能将其应用到生产环境中。
+eBPF 提供了强大的能力来实现对正在运行的系统进行实时监控和干预。在合适的监管和安全策略配合下，这可以带来诸多好处，如安全增强、性能优化和运维便利。然而，这项技术的使用必须非常小心，因为错误的操作或滥用可能会对系统的正常运作造成破坏或者引发严重的安全事件。实践中，应确保只有授权用户和程序能够部署和管理 eBPF 程序，并且应当在隔离的测试环境中验证这些 eBPF 程序的行为，在充分理解其影响后才能将其应用到生产环境中。
 
 您还可以访问我们的教程代码仓库 <https://github.com/eunomia-bpf/bpf-developer-tutorial> 或网站 <https://eunomia.dev/zh/tutorials/> 以获取更多示例和完整的教程。

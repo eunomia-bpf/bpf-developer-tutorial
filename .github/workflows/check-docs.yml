@@ -15,7 +15,7 @@ jobs:
       - uses: actions/checkout@v7
       - name: Test documentation scripts
         run: |
-          python3 -m unittest scripts.test_check_internal_links scripts.test_generate_toc scripts.test_generate_compatibility
+          python3 -m unittest scripts.test_check_internal_links scripts.test_generate_toc scripts.test_generate_compatibility scripts.test_zh_spacing
           python3 .agents/skills/write-bpf-production-tutorial/scripts/test_sync_source_blocks.py
       - name: Regenerate documentation indexes
         run: |
