@@ -325,6 +325,8 @@ To achieve this functionality, the `find_library_path` function is first used to
 
 `find_library_path` resolves names through `ldconfig`, so it only sees libraries in the loader cache. For a `libssl.so.1.1` from a custom prefix, or a `libnspr4.so` bundled inside an application directory, `--extra-lib PROVIDER:PATH` attaches to the given path with the same probe set as the matching built-in provider. The path is used as given, and a failure to attach is fatal rather than silently ignored.
 
+Firefox is the usual case. Mozilla's Linux builds ship their own `libnspr4.so` next to `libxul.so` (for example `/opt/firefox/libnspr4.so`), and `libxul.so` imports `PR_Write`, `PR_Read`, `PR_Send` and `PR_Recv` from that copy, so probes on the system `libnspr4.so` that `ldconfig` finds never fire for Firefox. Point the tool at the bundled one instead: `sudo ./sslsniff --extra-lib nss:/opt/firefox/libnspr4.so`. Requests that Firefox sends over HTTP/3 do not pass through these functions at all, because QUIC encrypts its packets itself instead of writing plaintext to an NSPR socket. To trace such a site with this tool, set `network.http.http3.enable` to `false` in `about:config`.
+
 ```c
     attach_provider(obj, env.openssl, "OpenSSL", "libssl.so", attach_openssl);
     attach_provider(obj, env.gnutls, "GnuTLS", "libgnutls.so", attach_gnutls);
