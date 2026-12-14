@@ -197,6 +197,10 @@ jobs:
       run: |
           make -C src/54-exec-image-inspector
 
+    - name: test 56 TC flow index
+      run: |
+          make -C src/56-tc-flow-index
+
     - name: test features bpf_token
       run: |
           make -C src/features/bpf_token

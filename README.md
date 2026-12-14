@@ -78,6 +78,7 @@ Networking:
 - [lesson 46-xdp-test](src/46-xdp-test/README.md) Building a High-Performance XDP Packet Generator
 - [lesson 50-tcx](src/50-tcx/README.md) Composable Traffic Control with TCX Links
 - [lesson 53-egress-pacer](src/53-egress-pacer/README.md) Building an Egress Pacer with BPF Qdisc
+- [lesson 56-tc-flow-index](src/56-tc-flow-index/README.md) Building a Top-Flow Monitor with Dual Rbtree Indexing
 
 
 Tracing:
