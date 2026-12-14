@@ -71,7 +71,7 @@ jobs:
 
     - name: test 40 mysql bpftrace scripts
       run: |
-        # The runner image ships MySQL 8.0 with the service stopped (root/root).
+        # The runner image ships MySQL (8.4 on ubuntu-26.04) with the service stopped (root/root).
         sudo systemctl start mysql.service
         mysqld --version
         run_queries() {
