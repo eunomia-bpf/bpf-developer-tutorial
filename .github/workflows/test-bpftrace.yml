@@ -68,3 +68,32 @@ jobs:
           cat /tmp/bpftrace_output.txt
           exit 1
         fi
+
+    - name: test 40 mysql bpftrace scripts
+      run: |
+        # The runner image ships MySQL 8.0 with the service stopped (root/root).
+        sudo systemctl start mysql.service
+        mysqld --version
+        run_queries() {
+          mysql -uroot -proot -e "SELECT 1"
+          mysql -uroot -proot -e "SELECT * FROM mysql.nosuchtable" || true
+          mysql -uroot -proot -e "SELECT /*+ MAX_EXECUTION_TIME(200) */ COUNT(*) FROM information_schema.columns a, information_schema.columns b, information_schema.columns c" || true
+        }
+        trace() {
+          sudo timeout -s INT 60 bpftrace "$1" > "$2" 2>&1 &
+          for i in $(seq 1 30); do grep -Eq "Attach(ing|ed) [0-9]+ probe" "$2" && break; sleep 1; done
+          sleep 2
+          run_queries
+          sleep 1
+          sudo pkill -INT -x bpftrace || true
+          wait || true
+          cat "$2"
+        }
+        trace src/40-mysql/dispatch_command.bt /tmp/mysql_dispatch.txt
+        grep -q "MySQL command executed by PID [0-9]*: SELECT 1$" /tmp/mysql_dispatch.txt
+        grep -q "^Latency: [0-9]* ms$" /tmp/mysql_dispatch.txt
+        trace src/40-mysql/query_status.bt /tmp/mysql_status.txt
+        grep -Eq "^[0-9]+ +OK +[0-9]+  SELECT 1$" /tmp/mysql_status.txt
+        grep -Eq "^[0-9]+ +ERROR 1146 +[0-9]+  SELECT \* FROM mysql.nosuchtable$" /tmp/mysql_status.txt
+        grep -Eq "^[0-9]+ +TIMEOUT +[0-9]+  SELECT /\*\+ MAX_EXECUTION_TIME" /tmp/mysql_status.txt
+        echo "✓ 40-mysql scripts report queries, errors and timeouts"
