@@ -81,6 +81,7 @@ Tracing:
 - [lesson 40-mysql](40-mysql/README.md) Using eBPF to Trace MySQL Queries
 - [lesson 48-energy](48-energy/README.md) Energy Monitoring for Process-Level Power Analysis
 - [lesson 52-fsession-latency](52-fsession-latency/README.md) Tracing Slow vfs_read Calls with fsession
+- [lesson 57-oom-watch](57-oom-watch/README.md) Profiling Memory Reclaim Before an OOM Kill
 
 
 Security:
