@@ -29,8 +29,9 @@ eBPF 是一项允许在 Linux 内核中执行自定义程序的技术，而无�
 // 这里使用 C++ 修饰后（mangled）的符号名，确保探针只挂在函数入口，
 // 而不会同时挂到编译器拆分出的 "dispatch_command.cold" 片段上。
 uprobe:/usr/sbin/mysqld:_Z16dispatch_commandP3THDPK8COM_DATA19enum_server_command
-/arg2 == 3/ // COM_QUERY：文本 SQL 语句
+/arg2 == 3/
 {
+    // COM_QUERY（3）：文本 SQL 语句
     // 将命令执行的开始时间存储在 map 中
     @start_times[tid] = nsecs;
 
@@ -116,8 +117,9 @@ BEGIN
 }
 
 uprobe:/usr/sbin/mysqld:_Z16dispatch_commandP3THDPK8COM_DATA19enum_server_command
-/arg2 == 3/ // COM_QUERY
+/arg2 == 3/
 {
+    // COM_QUERY (3)
     @start[tid] = nsecs;
     @query[tid] = str(*(uint64 *)arg1);
 }

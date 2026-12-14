@@ -17,8 +17,9 @@ BEGIN
 }
 
 uprobe:/usr/sbin/mysqld:_Z16dispatch_commandP3THDPK8COM_DATA19enum_server_command
-/arg2 == 3/ // COM_QUERY
+/arg2 == 3/
 {
+    // COM_QUERY (3)
     @start[tid] = nsecs;
     @query[tid] = str(*(uint64 *)arg1);
 }

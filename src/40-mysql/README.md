@@ -31,8 +31,9 @@ To trace MySQL queries using eBPF, we can write a script using `bpftrace`, a hig
 // The C++ (mangled) name is used so the probe lands only on the function
 // entry and not also on the compiler-split "dispatch_command.cold" fragment.
 uprobe:/usr/sbin/mysqld:_Z16dispatch_commandP3THDPK8COM_DATA19enum_server_command
-/arg2 == 3/ // COM_QUERY: a text SQL statement
+/arg2 == 3/
 {
+    // COM_QUERY (3): a text SQL statement
     // Store the start time of the command execution in the map
     @start_times[tid] = nsecs;
 
@@ -118,8 +119,9 @@ BEGIN
 }
 
 uprobe:/usr/sbin/mysqld:_Z16dispatch_commandP3THDPK8COM_DATA19enum_server_command
-/arg2 == 3/ // COM_QUERY
+/arg2 == 3/
 {
+    // COM_QUERY (3)
     @start[tid] = nsecs;
     @query[tid] = str(*(uint64 *)arg1);
 }
