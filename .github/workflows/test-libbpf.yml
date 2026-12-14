@@ -197,6 +197,10 @@ jobs:
       run: |
           make -C src/54-exec-image-inspector
 
+    - name: test 55 DNS-derived allowlist
+      run: |
+          make -C src/55-dns-egress
+
     - name: test features bpf_token
       run: |
           make -C src/features/bpf_token

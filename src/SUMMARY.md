@@ -93,6 +93,7 @@ Security:
 - [lesson 34-syscall](34-syscall/README.md) Modifying System Call Arguments with eBPF
 - [lesson 51-tcp-quarantine](51-tcp-quarantine/README.md) Precisely Isolating Established TCP Connections
 - [lesson 54-exec-image-inspector](54-exec-image-inspector/README.md) Inspecting the Executable Image After exec
+- [lesson 55-dns-egress](55-dns-egress/README.md) Building a DNS-Derived IP Allowlist with cgroup BPF
 
 
 Features:
