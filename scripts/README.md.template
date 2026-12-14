@@ -13,6 +13,8 @@ This tutorial **does not cover complex concepts and scenario introductions**. It
 
 The tutorial focuses on eBPF examples in observability, networking, security, and more.
 
+The lesson directories under `src/` are numbered without a leading zero, so a file listing sorted by name shows `10-…` before `2-…`. Read the lessons in the order of the list below or of [src/SUMMARY.md](src/SUMMARY.md).
+
 [**中文版在这里**](README.zh.md)
 
 {{TOC_CONTENT}}
