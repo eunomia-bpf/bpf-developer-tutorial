@@ -313,6 +313,8 @@ int BPF_URETPROBE(probe_SSL_do_handshake_exit) {
 
 `find_library_path` 通过 `ldconfig` 解析库名，因此只能看到加载器缓存中的库。对于安装在自定义前缀下的 `libssl.so.1.1`，或者随应用目录一起分发的 `libnspr4.so`，可以用 `--extra-lib PROVIDER:PATH` 按给定路径挂载，并使用与对应内置库相同的探针集合。路径按原样使用，挂载失败会直接报错退出，而不是静默忽略。
 
+Firefox 是最常见的例子。Mozilla 的 Linux 版本会在 `libxul.so` 旁边自带一份 `libnspr4.so`（例如 `/opt/firefox/libnspr4.so`），`libxul.so` 从这份库导入 `PR_Write`、`PR_Read`、`PR_Send` 和 `PR_Recv`，所以挂在 `ldconfig` 找到的系统 `libnspr4.so` 上的探针不会被 Firefox 触发。应改为挂载自带的那一份：`sudo ./sslsniff --extra-lib nss:/opt/firefox/libnspr4.so`。Firefox 通过 HTTP/3 发出的请求完全不经过这些函数，因为 QUIC 自己加密数据包，而不是把明文写入 NSPR 套接字。如果要用这个工具追踪这类网站，可以在 `about:config` 中把 `network.http.http3.enable` 设为 `false`。
+
 ```c
     attach_provider(obj, env.openssl, "OpenSSL", "libssl.so", attach_openssl);
     attach_provider(obj, env.gnutls, "GnuTLS", "libgnutls.so", attach_gnutls);
