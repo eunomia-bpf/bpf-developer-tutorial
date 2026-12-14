@@ -101,6 +101,7 @@ Keep these entries to prevent repeated proposals.
 | covered | `fsession` latency tracing | Active tutorial 52 |
 | covered | BPF qdisc with graph objects and list ownership | Active tutorial 53 |
 | covered | BPF task work and file-backed dynptr inspection after exec | Active tutorial 54 |
+| covered | Basic single-buffer AF_XDP receive path and frame recycling | Active tutorial 60; multi-buffer and RX metadata remain a separate candidate |
 
 ## Decision history
 
@@ -108,3 +109,4 @@ Keep these entries to prevent repeated proposals.
 - 2026-07-20: Selected the container-aware service dependency map as the highest overall value. It combines a common question, stable hooks, a clear visual result, broad reuse, and deterministic KVM execution.
 - 2026-07-20: Kept LLM/MCP tracing as the most timely candidate while scoring its protocol and runtime maintenance cost explicitly.
 - 2026-07-20: Removed Ingero as a primary source after its GitHub repository returned 404 during link validation; retained the GPU candidates with currently auditable OpenTelemetry profiler and NCCL sources.
+- 2026-07-22: Recorded tutorial 60 as the basic AF_XDP prerequisite while keeping multi-buffer and RX metadata as a separate candidate.
