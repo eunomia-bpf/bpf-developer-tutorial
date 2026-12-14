@@ -197,6 +197,10 @@ jobs:
       run: |
           make -C src/54-exec-image-inspector
 
+    - name: test 60 AF_XDP dump
+      run: |
+          make -C src/60-afxdp-dump
+
     - name: test features bpf_token
       run: |
           make -C src/features/bpf_token

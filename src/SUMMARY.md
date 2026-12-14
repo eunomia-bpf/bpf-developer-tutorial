@@ -69,6 +69,7 @@ Networking:
 - [lesson 46-xdp-test](46-xdp-test/README.md) Building a High-Performance XDP Packet Generator
 - [lesson 50-tcx](50-tcx/README.md) Composable Traffic Control with TCX Links
 - [lesson 53-egress-pacer](53-egress-pacer/README.md) Building an Egress Pacer with BPF Qdisc
+- [lesson 60-afxdp-dump](60-afxdp-dump/README.md) High-Performance UDP Receiving with AF_XDP
 
 
 Tracing:
