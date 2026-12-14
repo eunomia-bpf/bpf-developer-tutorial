@@ -1,8 +1,8 @@
-# bpftrace一行教程
+# bpftrace 一行教程
 
-该教程通过12个简单小节帮助你了解bpftrace的使用。每一小节都是一行的命令，你可以尝试运行并立刻看到运行效果。该教程系列用来介绍bpftrace的概念。关于bpftrace的完整参考，见[bpftrace手册](https://github.com/iovisor/bpftrace/blob/master/man/adoc/bpftrace.adoc)。
+该教程通过 12 个简单小节帮助你了解 bpftrace 的使用。每一小节都是一行的命令，你可以尝试运行并立刻看到运行效果。该教程系列用来介绍 bpftrace 的概念。关于 bpftrace 的完整参考，见[bpftrace 手册](https://github.com/iovisor/bpftrace/blob/master/man/adoc/bpftrace.adoc)。
 
-该教程贡献者是Brendan Gregg, Netflix (2018), 基于他的FreeBSD DTrace教程系列[DTrace Tutorial](https://wiki.freebsd.org/DTrace/Tutorial)。
+该教程贡献者是 Brendan Gregg, Netflix (2018), 基于他的 FreeBSD DTrace 教程系列[DTrace Tutorial](https://wiki.freebsd.org/DTrace/Tutorial)。
 
 # 1. 列出所有探针
 
@@ -14,7 +14,7 @@ bpftrace -l 'tracepoint:syscalls:sys_enter_*'
 
 - 探针是用于捕获事件数据的检测点。
 - 搜索词支持通配符，如`*`和`?`。
-- "bpftrace -l" 也可以通过管道传递给grep，进行完整的正则表达式搜索。
+- "bpftrace -l" 也可以通过管道传递给 grep，进行完整的正则表达式搜索。
 
 # 2. Hello World
 
@@ -25,10 +25,10 @@ hello world
 ^C
 ```
 
-打印欢迎消息。运行后, 按Ctrl-C结束。
+打印欢迎消息。运行后, 按 Ctrl-C 结束。
 
-- `BEGIN`是一个特殊的探针，在程序开始时触发探针执行(类似awk的BEGIN)。你可以使用它设置变量和打印消息头。
-- 探针可以关联动作，把动作放到{}中。这个例子中，探针被触发时会调用printf()。
+- `BEGIN`是一个特殊的探针，在程序开始时触发探针执行(类似 awk 的 BEGIN)。你可以使用它设置变量和打印消息头。
+- 探针可以关联动作，把动作放到{}中。这个例子中，探针被触发时会调用 printf()。
 
 # 3. 文件打开
 
@@ -44,10 +44,10 @@ snmpd /proc/net/if_inet6
 
 这里我们在文件打开的时候打印进程名和文件名。
 
-- 该命令以`tracepoint:syscalls:sys_enter_openat`开始: 这是tracepoint探针类型(内核静态跟踪)，当进入`openat()`系统调用时执行该探针。相比kprobes探针(内核动态跟踪，在第6节介绍)，我们更加喜欢用tracepoints探针，因为tracepoints有稳定的应用程序编程接口。注意：现代linux系统(glibc >= 2.26)，`open`总是调用`openat`系统调用。
-- `comm`是内建变量，代表当前进程的名字。其它类似的变量还有pid和tid，分别表示进程标识和线程标识。
-- `args`是一个包含所有tracepoint参数的结构。这个结构是由bpftrace根据tracepoint信息自动生成的。这个结构的成员可以通过命令`bpftrace -vl tracepoint:syscalls:sys_enter_openat`找到。
-- `args.filename`用来获取args的成员变量`filename`的值。
+- 该命令以`tracepoint:syscalls:sys_enter_openat`开始: 这是 tracepoint 探针类型(内核静态跟踪)，当进入`openat()`系统调用时执行该探针。相比 kprobes 探针(内核动态跟踪，在第 6 节介绍)，我们更加喜欢用 tracepoints 探针，因为 tracepoints 有稳定的应用程序编程接口。注意：现代 linux 系统(glibc >= 2.26)，`open`总是调用`openat`系统调用。
+- `comm`是内建变量，代表当前进程的名字。其它类似的变量还有 pid 和 tid，分别表示进程标识和线程标识。
+- `args`是一个包含所有 tracepoint 参数的结构。这个结构是由 bpftrace 根据 tracepoint 信息自动生成的。这个结构的成员可以通过命令`bpftrace -vl tracepoint:syscalls:sys_enter_openat`找到。
+- `args.filename`用来获取 args 的成员变量`filename`的值。
 - `str()`用来把字符串指针转换成字符串。
 
 # 4. 进程级系统调用计数
@@ -63,13 +63,13 @@ Attaching 1 probe...
 @[sshd]: 125
 ```
 
-按Ctrl-C后打印进程的系统调用计数。
+按 Ctrl-C 后打印进程的系统调用计数。
 
-- @: 表示一种特殊的变量类型，称为map，可以以不同的方式来存储和描述数据。你可以在@后添加可选的变量名(如@num)，用来增加可读性或者区分不同的map。
-- [] 可选的中括号允许设置map的关键字，比较像关联数组。
-- count(): 这是一个map函数 - 记录被调用次数。因为调用次数根据comm保存在map里，输出结果是进程执行系统调用的次数统计。
+- @: 表示一种特殊的变量类型，称为 map，可以以不同的方式来存储和描述数据。你可以在@后添加可选的变量名(如@num)，用来增加可读性或者区分不同的 map。
+- [] 可选的中括号允许设置 map 的关键字，比较像关联数组。
+- count(): 这是一个 map 函数 - 记录被调用次数。因为调用次数根据 comm 保存在 map 里，输出结果是进程执行系统调用的次数统计。
 
-Maps会在bpftrace结束(如按Ctrl-C)时自动打印出来。
+Maps 会在 bpftrace 结束(如按 Ctrl-C)时自动打印出来。
 
 # 5. read()返回值分布统计
 
@@ -89,14 +89,14 @@ Attaching 1 probe...
 [128, 256)             1 |@
 ```
 
-这里统计进程号为18644的进程执行内核函数sys_read()的返回值，并打印出直方图。
-- /.../: 这里设置一个过滤条件(条件判断)，满足该过滤条件时才执行{}里面的动作。在这个例子中意思是只追踪进程号为18644的进程。过滤条件表达式也支持布尔运算，如("&&", "||")。
-- ret: 表示函数的返回值。对于sys_read()，它可能是-1(错误)或者成功读取的字节数。
-- @: 类似于上节的map，但是这里没有key，即[]。该map的名称"bytes"会出现在输出中。
-- hist(): 一个map函数，用来描述直方图的参数。输出行以2次方的间隔开始，如`[128, 256)`表示值大于等于128且小于256。后面跟着位于该区间的参数个数统计，最后是ascii码表示的直方图。该图可以用来研究它的模式分布。
-- 其它的map函数还有lhist(线性直方图)，count()，sum()，avg()，min()和max()。
+这里统计进程号为 18644 的进程执行内核函数 sys_read()的返回值，并打印出直方图。
+- /.../: 这里设置一个过滤条件(条件判断)，满足该过滤条件时才执行{}里面的动作。在这个例子中意思是只追踪进程号为 18644 的进程。过滤条件表达式也支持布尔运算，如("&&", "||")。
+- ret: 表示函数的返回值。对于 sys_read()，它可能是-1(错误)或者成功读取的字节数。
+- @: 类似于上节的 map，但是这里没有 key，即[]。该 map 的名称"bytes"会出现在输出中。
+- hist(): 一个 map 函数，用来描述直方图的参数。输出行以 2 次方的间隔开始，如`[128, 256)`表示值大于等于 128 且小于 256。后面跟着位于该区间的参数个数统计，最后是 ascii 码表示的直方图。该图可以用来研究它的模式分布。
+- 其它的 map 函数还有 lhist(线性直方图)，count()，sum()，avg()，min()和 max()。
 
-# 6. 内核动态跟踪read()返回的字节数
+# 6. 内核动态跟踪 read()返回的字节数
 
 ```
 # bpftrace -e 'kretprobe:vfs_read { @bytes = lhist(retval, 0, 2000, 200); }'
@@ -118,10 +118,10 @@ Attaching 1 probe...
 [2000,...)            39 |@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@                      |
 ```
 
-使用内核动态跟踪技术显示read()返回字节数的直方图。
+使用内核动态跟踪技术显示 read()返回字节数的直方图。
 
-- `kretprobe:vfs_read`: 这是kretprobe类型(动态跟踪内核函数返回值)的探针，跟踪`vfs_read`内核函数。此外还有kprobe类型的探针(在下一节介绍)用于跟踪内核函数的调用。它们是功能强大的探针类型，让我们可以跟踪成千上万的内核函数。然而它们是"不稳定"的探针类型:由于它们可以跟踪任意内核函数，对于不同的内核版本，kprobe和kretprobe不一定能够正常工作。因为内核函数名，参数，返回值和作用等可能会变化。此外，由于它们用来跟踪底层内核的，你需要浏览内核源代码，理解这些探针的参数和返回值的意义。
-- lhist(): 线性直方图函数:参数分别是value，最小值，最大值，步进值。第一个参数(`retval`)表示系统调用sys_read()返回值:即成功读取的字节数。
+- `kretprobe:vfs_read`: 这是 kretprobe 类型(动态跟踪内核函数返回值)的探针，跟踪`vfs_read`内核函数。此外还有 kprobe 类型的探针(在下一节介绍)用于跟踪内核函数的调用。它们是功能强大的探针类型，让我们可以跟踪成千上万的内核函数。然而它们是"不稳定"的探针类型:由于它们可以跟踪任意内核函数，对于不同的内核版本，kprobe 和 kretprobe 不一定能够正常工作。因为内核函数名，参数，返回值和作用等可能会变化。此外，由于它们用来跟踪底层内核的，你需要浏览内核源代码，理解这些探针的参数和返回值的意义。
+- lhist(): 线性直方图函数:参数分别是 value，最小值，最大值，步进值。第一个参数(`retval`)表示系统调用 sys_read()返回值:即成功读取的字节数。
 
 # 7. read()调用的时间
 
@@ -154,11 +154,11 @@ Attaching 2 probes...
 [1M, 2M)               1 |                                                    |
 ```
 
-根据进程名，以直方图的形式显示read()调用花费的时间，时间单位为纳秒。
+根据进程名，以直方图的形式显示 read()调用花费的时间，时间单位为纳秒。
 
-- @start[tid]: 使用线程ID作为key。某一时刻，可能有许许多多的read调用正在进行，我们希望为每个调用记录一个起始时间戳。这要如何做到呢？我们可以为每个read调用建立一个唯一的标识符，并用它作为key进行统计。由于内核线程一次只能执行一个系统调用，我们可以使用线程ID作为上述标识符。
+- @start[tid]: 使用线程 ID 作为 key。某一时刻，可能有许许多多的 read 调用正在进行，我们希望为每个调用记录一个起始时间戳。这要如何做到呢？我们可以为每个 read 调用建立一个唯一的标识符，并用它作为 key 进行统计。由于内核线程一次只能执行一个系统调用，我们可以使用线程 ID 作为上述标识符。
 - nsecs: 自系统启动到现在的纳秒数。这是一个高精度时间戳，可以用来对事件计时。
-- /@start[tid]/: 该过滤条件检查起始时间戳是否被记录。程序可能在某次read调用中途被启动，如果没有这个过滤条件，这个调用的时间会被统计为now-zero，而不是now-start。
+- /@start[tid]/: 该过滤条件检查起始时间戳是否被记录。程序可能在某次 read 调用中途被启动，如果没有这个过滤条件，这个调用的时间会被统计为 now-zero，而不是 now-start。
 - delete(@start[tid]): 释放变量。
 
 # 8. 统计进程级别的事件
@@ -179,12 +179,12 @@ Attaching 25 probes...
 @[tracepoint:sched:sched_switch]: 510
 ```
 
-这里统计5秒内进程级的事件并打印。
+这里统计 5 秒内进程级的事件并打印。
 
-- sched: `sched`探针可以探测调度器的高级事件和进程事件如fork, exec和上下文切换。
+- sched: `sched`探针可以探测调度器的高级事件和进程事件如 fork, exec 和上下文切换。
 - probe: 探针的完整名称。
-- interval:s:5: 这是一个每5秒在每个CPU上触发一次的探针，它用来创建脚本级别的间隔或超时时间。
-- exit(): 退出bpftrace。
+- interval:s:5: 这是一个每 5 秒在每个 CPU 上触发一次的探针，它用来创建脚本级别的间隔或超时时间。
+- exit(): 退出 bpftrace。
 
 # 9. 分析内核实时函数栈
 
@@ -211,10 +211,10 @@ secondary_startup_64+165
 ]: 22122
 ```
 
-以99赫兹的频率分析内核调用栈并打印次数统计。
+以 99 赫兹的频率分析内核调用栈并打印次数统计。
 
-- profile:hz:99: 这里所有cpu都以99赫兹的频率采样分析内核栈。为什么是99而不是100或者1000？我们想要抓取足够详细的内核执行时内核栈信息，但是频率太大影响性能。100赫兹足够了，但是我们不想用正好100赫兹，这样采样频率可能与其他定时事件步调一致，所以99赫兹是一个理想的选择。
-- kstack: 返回内核调用栈。这里作为map的关键字，可以跟踪次数。这些输出信息可以使用火焰图可视化。此外`ustack`用来分析用户级堆栈。
+- profile:hz:99: 这里所有 cpu 都以 99 赫兹的频率采样分析内核栈。为什么是 99 而不是 100 或者 1000？我们想要抓取足够详细的内核执行时内核栈信息，但是频率太大影响性能。100 赫兹足够了，但是我们不想用正好 100 赫兹，这样采样频率可能与其他定时事件步调一致，所以 99 赫兹是一个理想的选择。
+- kstack: 返回内核调用栈。这里作为 map 的关键字，可以跟踪次数。这些输出信息可以使用火焰图可视化。此外`ustack`用来分析用户级堆栈。
 
 # 10. 调度器跟踪
 
@@ -245,12 +245,12 @@ secondary_startup_64+165
 
 这里统计进程上下文切换次数。以上输出被截断，只输出了最后两个结果。
 
-- sched: 跟踪调度类别的调度器事件:sched_switch, sched_wakeup, sched_migrate_task等。
-- sched_switch: 当线程释放cpu资源，当前不运行时触发。这里可能的阻塞事件:如等待I/O，定时器，分页/交换，锁等。
+- sched: 跟踪调度类别的调度器事件:sched_switch, sched_wakeup, sched_migrate_task 等。
+- sched_switch: 当线程释放 cpu 资源，当前不运行时触发。这里可能的阻塞事件:如等待 I/O，定时器，分页/交换，锁等。
 - kstack: 内核堆栈跟踪，打印调用栈。
-- sched_switch在线程切换的时候触发，打印的调用栈是被切换出cpu的那个线程。像你使用其他探针一样，注意这里的上下文，例如comm, pid, kstack等等，并不一定反映了探针的目标的状态。
+- sched_switch 在线程切换的时候触发，打印的调用栈是被切换出 cpu 的那个线程。像你使用其他探针一样，注意这里的上下文，例如 comm, pid, kstack 等等，并不一定反映了探针的目标的状态。
 
-# 11. 块级I/O跟踪
+# 11. 块级 I/O 跟踪
 
 ```
 # bpftrace -e 'tracepoint:block:block_rq_issue { @ = hist(args.bytes); }'
@@ -279,13 +279,13 @@ Attaching 1 probe...
 
 ```
 
-以上是块I/O请求字节数的直方图。
+以上是块 I/O 请求字节数的直方图。
 
-- tracepoint:block: 块类别的跟踪点跟踪块级I/O事件。
-- block_rq_issue: 当I/O提交到块设备时触发。
-- args.bytes: 跟踪点block_rq_issue的参数成员bytes，表示提交I/O请求的字节数。
+- tracepoint:block: 块类别的跟踪点跟踪块级 I/O 事件。
+- block_rq_issue: 当 I/O 提交到块设备时触发。
+- args.bytes: 跟踪点 block_rq_issue 的参数成员 bytes，表示提交 I/O 请求的字节数。
 
-该探针的上下文是非常重要的: 它在I/O请求被提交给块设备时触发。这通常发生在进程上下文，此时通过内核的comm可以得到进程名；也可能发生在内核上下文，(如readahead)，此时不能显示预期的进程号和进程名信息。
+该探针的上下文是非常重要的: 它在 I/O 请求被提交给块设备时触发。这通常发生在进程上下文，此时通过内核的 comm 可以得到进程名；也可能发生在内核上下文，(如 readahead)，此时不能显示预期的进程号和进程名信息。
 
 # 12. 内核结构跟踪
 
@@ -310,15 +310,15 @@ open path: retrans_time_ms
 ```
 
 
-这里使用内核动态跟踪技术跟踪vfs_read()函数，该函数的(struct path *)作为第一个参数。
+这里使用内核动态跟踪技术跟踪 vfs_read()函数，该函数的(struct path *)作为第一个参数。
 
-- kprobe: 如前面所述，这是内核动态跟踪kprobe探针类型，跟踪内核函数的调用(kretprobe探针类型跟踪内核函数返回值)。
-- `arg0` 是一个内建变量，表示探针的第一个参数，其含义由探针类型决定。对于`kprobe`类型探针，它表示函数的第一个参数。其它参数使用arg1,...,argN访问。
-- `((struct path *)arg0)->dentry->d_name.name`: 这里`arg0`作为`struct path *`并引用dentry。
-- #include: 在没有BTF (BPF Type Format) 的情况下,包含必要的path和dentry类型声明的头文件。
+- kprobe: 如前面所述，这是内核动态跟踪 kprobe 探针类型，跟踪内核函数的调用(kretprobe 探针类型跟踪内核函数返回值)。
+- `arg0` 是一个内建变量，表示探针的第一个参数，其含义由探针类型决定。对于`kprobe`类型探针，它表示函数的第一个参数。其它参数使用 arg1,...,argN 访问。
+- `((struct path *)arg0)->dentry->d_name.name`: 这里`arg0`作为`struct path *`并引用 dentry。
+- #include: 在没有 BTF (BPF Type Format) 的情况下,包含必要的 path 和 dentry 类型声明的头文件。
 
-bpftrace对内核结构跟踪的支持和bcc是一样的，允许使用内核头文件。这意味着大多数结构是可用的，但是并不是所有的，有时需要手动增加某些结构的声明。例如这个例子，见[dcsnoop tool](https://github.com/iovisor/bpftrace/blob/master/docs/../tools/dcsnoop.bt)，包含struct nameidata的声明。倘若内核有提供BTF数据，则所有结构都可用。
+bpftrace 对内核结构跟踪的支持和 bcc 是一样的，允许使用内核头文件。这意味着大多数结构是可用的，但是并不是所有的，有时需要手动增加某些结构的声明。例如这个例子，见[dcsnoop tool](https://github.com/iovisor/bpftrace/blob/master/docs/../tools/dcsnoop.bt)，包含 struct nameidata 的声明。倘若内核有提供 BTF 数据，则所有结构都可用。
 
-现在，你已经理解了bpftrace的大部分功能，你可以开始使用和编写强大的一行命令。查阅[参考手册](https://github.com/iovisor/bpftrace/blob/master/docs/reference_guide.md)更多的功能。
+现在，你已经理解了 bpftrace 的大部分功能，你可以开始使用和编写强大的一行命令。查阅[参考手册](https://github.com/iovisor/bpftrace/blob/master/docs/reference_guide.md)更多的功能。
 
 > 原文地址：https://github.com/iovisor/bpftrace/blob/master/docs

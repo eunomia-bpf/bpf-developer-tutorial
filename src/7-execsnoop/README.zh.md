@@ -6,7 +6,7 @@ eBPF (Extended Berkeley Packet Filter) 是 Linux 内核上的一个强大的网�
 
 ## perf buffer
 
-eBPF 提供了两个环形缓冲区，可以用来将信息从 eBPF 程序传输到用户区控制器。第一个是perf环形缓冲区，，它至少从内核v4.15开始就存在了。第二个是后来引入的 BPF 环形缓冲区。本文只考虑perf环形缓冲区。
+eBPF 提供了两个环形缓冲区，可以用来将信息从 eBPF 程序传输到用户区控制器。第一个是 perf 环形缓冲区，，它至少从内核 v4.15 开始就存在了。第二个是后来引入的 BPF 环形缓冲区。本文只考虑 perf 环形缓冲区。
 
 ## execsnoop
 
