@@ -1,0 +1,60 @@
+#!/usr/bin/env bpftrace
+
+// Report whether each MySQL 8.0 query succeeded, failed or hit
+// max_execution_time, together with its latency.
+//
+//   bool dispatch_command(THD *thd, const COM_DATA *com_data,
+//                         enum enum_server_command command);
+//   void my_message_sql(uint error, const char *str, myf MyFlags);
+//
+// my_message_sql() runs for every error raised while a statement executes
+// (warnings take another path), so the last error number seen between the
+// entry and the return of dispatch_command() is the statement's result.
+
+BEGIN
+{
+    printf("%-7s %-12s %8s  %s\n", "PID", "STATUS", "MS", "QUERY");
+}
+
+uprobe:/usr/sbin/mysqld:_Z16dispatch_commandP3THDPK8COM_DATA19enum_server_command
+/arg2 == 3/
+{
+    // COM_QUERY (3)
+    @start[tid] = nsecs;
+    @query[tid] = str(*(uint64 *)arg1);
+}
+
+uprobe:/usr/sbin/mysqld:my_message_sql
+/@start[tid]/
+{
+    @error[tid] = arg0;
+}
+
+uretprobe:/usr/sbin/mysqld:_Z16dispatch_commandP3THDPK8COM_DATA19enum_server_command
+/@start[tid]/
+{
+    $ms = (nsecs - @start[tid]) / 1000000;
+    $err = @error[tid];
+
+    if ($err == 0) {
+        printf("%-7d %-12s %8d  %s\n", pid, "OK", $ms, @query[tid]);
+    } else if ($err == 3024) {
+        // ER_QUERY_TIMEOUT: stopped by max_execution_time
+        printf("%-7d %-12s %8d  %s\n", pid, "TIMEOUT", $ms, @query[tid]);
+    } else {
+        printf("%-7d ERROR %-6d %8d  %s\n", pid, $err, $ms, @query[tid]);
+    }
+
+    @status_count[$err == 0 ? "ok" : ($err == 3024 ? "timeout" : "error")] = count();
+
+    delete(@start[tid]);
+    delete(@query[tid]);
+    delete(@error[tid]);
+}
+
+END
+{
+    clear(@start);
+    clear(@query);
+    clear(@error);
+}

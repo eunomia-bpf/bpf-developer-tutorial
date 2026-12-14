@@ -1,30 +1,31 @@
 #!/usr/bin/env bpftrace
 
-
-// Trace the dispatch_command function in MySQL
-uprobe:/usr/sbin/mysqld:dispatch_command
+// Trace the dispatch_command function in MySQL 8.0:
+//   bool dispatch_command(THD *thd, const COM_DATA *com_data,
+//                         enum enum_server_command command);
+// The C++ (mangled) name is used so the probe lands only on the function
+// entry and not also on the compiler-split "dispatch_command.cold" fragment.
+uprobe:/usr/sbin/mysqld:_Z16dispatch_commandP3THDPK8COM_DATA19enum_server_command
+/arg2 == 3/
 {
+    // COM_QUERY (3): a text SQL statement
     // Store the start time of the command execution in the map
     @start_times[tid] = nsecs;
-    
-    // Print the process ID and command string
-    printf("MySQL command executed by PID %d: ", pid);
-    
-    // The third argument to dispatch_command is the SQL query string
-    printf("%s\n", str(arg3));
+
+    // com_data->com_query.query is the first field of COM_DATA,
+    // so the SQL text is the pointer stored at arg1
+    printf("MySQL command executed by PID %d: %s\n", pid, str(*(uint64 *)arg1));
 }
 
-uretprobe:/usr/sbin/mysqld:dispatch_command
+uretprobe:/usr/sbin/mysqld:_Z16dispatch_commandP3THDPK8COM_DATA19enum_server_command
+/@start_times[tid]/
 {
-    // Retrieve the start time from the map
-    $start = @start_times[tid];
-    
     // Calculate the latency in milliseconds
-    $delta = (nsecs - $start) / 1000000;
-    
+    $delta = (nsecs - @start_times[tid]) / 1000000;
+
     // Print the latency
     printf("Latency: %u ms\n", $delta);
-    
+
     // Delete the entry from the map to avoid memory leaks
     delete(@start_times[tid]);
 }
