@@ -93,6 +93,7 @@ GPU:
 - [lesson 34-syscall](34-syscall/README.zh.md) eBPF 开发实践：使用 eBPF 修改系统调用参数
 - [lesson 51-tcp-quarantine](51-tcp-quarantine/README.zh.md) eBPF 教程：精准隔离已建立的 TCP 连接
 - [lesson 54-exec-image-inspector](54-exec-image-inspector/README.zh.md) eBPF 教程：检查 exec 后实际安装的可执行镜像
+- [lesson 55-dns-egress](55-dns-egress/README.zh.md) eBPF 实战教程：用 cgroup BPF 构建基于 DNS 的 IP 允许列表
 
 
 特性:
